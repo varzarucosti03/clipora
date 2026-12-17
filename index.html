@@ -115,6 +115,33 @@
             height: 100%;
             object-fit: cover;
         }
+        .clipora-promo-stamp {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+        .clipora-promo-badge {
+            transform: rotate(-22deg);
+            padding: 6px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(180, 255, 57, 0.45);
+            background: rgba(9, 9, 11, 0.36);
+            color: rgba(255, 255, 255, 0.62);
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.14em;
+            text-transform: lowercase;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+            box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+            white-space: nowrap;
+        }
     </style>
 </head>
 <body class="bg-grid min-h-screen flex flex-col selection:bg-lime-electric selection:text-black">
@@ -556,6 +583,7 @@
             cost: 4,
             estimatedClips: 4,
             captionStyle: 'tiktok',
+            paidClipIds: [],
             clips: [
                 {
                     id: 1,
@@ -1343,18 +1371,20 @@
                 `„${shortPrompt}”`,
                 `„Exact aici intră în scenă ${focusWord} — fii atent!”`,
                 `„Nimeni nu se aștepta la ${secondWord} chiar acum.”`,
-                `„Momentul cheie din contextul: ${shortPrompt}”`,
-                `„Aici se schimbă ritmul — urmărește reacția.”`,
-                `„Replica tare pe care merită să o dai mai departe.”`
+                `„Detaliul cheie despre ${focusWord} pe care trebuie să îl vezi.”`,
+                `„Concluzia scurtă despre ${secondWord} — merită ascultată până la capăt.”`,
+                `„Unul dintre cele mai tari momente din tot clipul.”`
             ];
         }
 
         function buildSegments() {
             const totalDur = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
-                : Math.min(state.maxSegSec * 4, state.selectedVideoMinutes * 60);
-            const segLen = Math.min(state.maxSegSec, Math.max(15, Math.floor(totalDur / 6) || state.maxSegSec));
-            const targetCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
+                : Math.max(30, state.selectedVideoMinutes * 60);
+            const minLen = Math.max(5, Number(state.minSegSec) || 30);
+            const maxLen = Math.max(minLen, Number(state.maxSegSec) || 60);
+            const segLen = Math.min(totalDur, Math.max(minLen, Math.round((minLen + maxLen) / 2)));
+            const count = Math.min(8, Math.max(1, Math.floor(totalDur / segLen) || 1));
             const sampleLines = buildPromptSmartLines();
             const bgs = [
                 'from-emerald-950 via-zinc-900 to-black',
@@ -1362,29 +1392,26 @@
                 'from-teal-950 via-zinc-900 to-black',
                 'from-zinc-800 via-zinc-900 to-black'
             ];
-            const clips = [];
-            const usableSpan = Math.max(segLen, totalDur - segLen);
-            const stepGap = targetCount > 1 ? Math.floor(usableSpan / (targetCount - 1)) : segLen;
 
-            for (let i = 0; i < targetCount; i++) {
-                const start = Math.min(Math.max(0, totalDur - segLen), i * stepGap);
-                const end = Math.min(totalDur, start + segLen);
-                if (end <= start) continue;
-                const lineText = sampleLines[i % sampleLines.length];
-                const contextPrefix = state.videoPrompt ? `${state.videoPrompt} — ` : '';
+            const clips = [];
+            for (let i = 0; i < count; i++) {
+                const startTime = Math.min(Math.max(0, totalDur - segLen), i * segLen);
+                const endTime = Math.min(totalDur, startTime + segLen);
+                const hook = sampleLines[i % sampleLines.length];
                 clips.push({
                     id: i + 1,
-                    title: `Mini-Clip #${i + 1} (${formatTime(start)} - ${formatTime(end)})`,
-                    startTime: start,
-                    endTime: end,
-                    duration: formatTime(end - start),
-                    score: Math.min(99, 98 - i * 2),
+                    title: `Mini-Clip #${i + 1} (${formatTime(startTime)} - ${formatTime(endTime)})`,
+                    startTime,
+                    endTime,
+                    duration: formatTime(endTime - startTime),
+                    score: Math.max(80, 97 - i * 2),
                     bg: bgs[i % bgs.length],
-                    hook: lineText,
-                    desc: `${contextPrefix}${lineText} (${formatTime(start)} - ${formatTime(end)}) 🔥 #clipora #tiktokromania #reels`
+                    hook,
+                    desc: `${hook} (${formatTime(startTime)} - ${formatTime(endTime)}) 🔥 #clipora #tiktokromania #reels`
                 });
             }
-            state.clips = clips.length > 0 ? clips : [{
+
+            return clips.length > 0 ? clips : [{
                 id: 1,
                 title: `Mini-Clip #1 (00:00 - ${formatTime(Math.min(totalDur, segLen))})`,
                 startTime: 0,
@@ -1397,6 +1424,45 @@
             }];
         }
 
+        function isClipPaidWithCredits(clipId) {
+            return Array.isArray(state.paidClipIds) && state.paidClipIds.includes(Number(clipId));
+        }
+
+        function buildPromoWatermarkMarkup(clipId) {
+            if (isClipPaidWithCredits(clipId)) return '';
+            return `
+                <div id="clipora-promo-${clipId}" data-clipora-promo="1" class="clipora-promo-stamp" aria-hidden="true">
+                    <span class="clipora-promo-badge">clipora.ro</span>
+                </div>
+            `;
+        }
+
+        function enforcePromoWatermarkGuard() {
+            if (!Array.isArray(state.clips)) return;
+            state.clips.forEach(clip => {
+                if (isClipPaidWithCredits(clip.id)) return;
+                const container = document.getElementById('clip-stage-' + clip.id);
+                if (!container) return;
+                let stamp = document.getElementById('clipora-promo-' + clip.id);
+                if (!stamp) {
+                    const wrapper = document.createElement('div');
+                    wrapper.innerHTML = buildPromoWatermarkMarkup(clip.id).trim();
+                    stamp = wrapper.firstElementChild;
+                    if (stamp) container.appendChild(stamp);
+                }
+                if (stamp) {
+                    stamp.className = 'clipora-promo-stamp';
+                    stamp.style.cssText = 'position:absolute;inset:0;z-index:15;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;opacity:1;visibility:visible;';
+                    const badge = stamp.querySelector('span');
+                    if (badge) {
+                        badge.textContent = 'clipora.ro';
+                        badge.className = 'clipora-promo-badge';
+                        badge.style.cssText = 'transform:rotate(-22deg);padding:6px 14px;border-radius:10px;border:1px solid rgba(180,255,57,0.45);background:rgba(9,9,11,0.36);color:rgba(255,255,255,0.62);font-family:"Space Grotesk",sans-serif;font-weight:800;font-size:13px;letter-spacing:0.14em;text-transform:lowercase;text-shadow:0 1px 6px rgba(0,0,0,0.85);box-shadow:0 0 18px rgba(0,0,0,0.35);white-space:nowrap;opacity:1;visibility:visible;display:inline-block;';
+                    }
+                }
+            });
+        }
+
         function renderClips() {
             const grid = document.getElementById('clips-grid');
             const badge = document.getElementById('clips-badge');
@@ -1405,7 +1471,7 @@
 
             grid.innerHTML = state.clips.map(clip => `
                 <div class="bg-surface border border-borderCol hover:border-lime-electric/60 rounded-3xl overflow-hidden flex flex-col transition-all group">
-                        <div class="relative aspect-[9/16] bg-gradient-to-br ${clip.bg} overflow-hidden">
+                        <div id="clip-stage-${clip.id}" class="relative aspect-[9/16] bg-gradient-to-br ${clip.bg} overflow-hidden">
                         ${state.isRealVideo && state.videoUrl ? `
                             <video id="vid-${clip.id}" src="${state.videoUrl}" class="video-916" playsinline preload="metadata"
                                    onloadedmetadata="this.currentTime = ${clip.startTime}; syncClipTitleVisibility(${clip.id}, ${clip.startTime}, this.currentTime)"
@@ -1417,6 +1483,8 @@
                             </span>
                             <span class="px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-mono">${formatTime(clip.startTime)} - ${formatTime(clip.endTime)}</span>
                         </div>
+
+                        ${buildPromoWatermarkMarkup(clip.id)}
 
                         <div id="cap-overlay-${clip.id}" class="absolute bottom-14 left-2 right-2 text-center z-10 pointer-events-none transition-opacity duration-300">
                             ${getCaptionHtml(clip.hook)}
@@ -1459,9 +1527,9 @@
                                     <i data-lucide="play" class="w-3.5 h-3.5 fill-black"></i> Play/Pauză
                                 </button>
                                 <button onclick="exportSegmentWebM(${clip.id}, ${clip.startTime}, ${clip.endTime})"
-                                        title="Descarcă segmentul WebM"
+                                        title="${isClipPaidWithCredits(clip.id) ? 'Descarcă segmentul WebM (deblocat)' : 'Plătește 1 credit și descarcă WebM fără reclamă clipora.ro'}"
                                         class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric text-zinc-200 hover:text-lime-electric text-xs font-semibold flex items-center gap-1 transition-colors">
-                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> WebM
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> ${isClipPaidWithCredits(clip.id) ? 'WebM' : '1 Cr • WebM'}
                                 </button>
                             </div>
                             <button onclick="copyClipDescription(${clip.id})"
@@ -1472,6 +1540,7 @@
                     </div>
                 </div>
             `).join('');
+            enforcePromoWatermarkGuard();
             lucide.createIcons();
         }
 
@@ -1591,12 +1660,49 @@
             wrap.classList.remove('hidden');
             bar.style.width = '5%';
 
+            const alreadyPaid = isClipPaidWithCredits(id);
             const chunks = [];
-            const stream = vid.captureStream();
-            const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+            let streamToRecord = null;
+            let renderCanvas = null;
+            let renderCtx = null;
+            let drawRafId = null;
+
+            if (!alreadyPaid && typeof document.createElement === 'function') {
+                renderCanvas = document.createElement('canvas');
+                renderCanvas.width = 540;
+                renderCanvas.height = 960;
+                renderCtx = renderCanvas.getContext('2d');
+                if (renderCtx && typeof renderCanvas.captureStream === 'function') {
+                    streamToRecord = renderCanvas.captureStream(30);
+                    if (typeof vid.captureStream === 'function') {
+                        const srcStream = vid.captureStream();
+                        srcStream.getAudioTracks().forEach(track => streamToRecord.addTrack(track));
+                    }
+                }
+            }
+
+            if (!streamToRecord && typeof vid.captureStream === 'function') {
+                streamToRecord = vid.captureStream();
+            }
+
+            if (!streamToRecord || typeof MediaRecorder === 'undefined') {
+                wrap.classList.add('hidden');
+                showToast('Browserul tău nu suportă înregistrarea directă. Folosește Chrome/Edge.', 'error');
+                return;
+            }
+
+            const recorder = new MediaRecorder(streamToRecord, { mimeType: 'video/webm' });
+
+            const stopCanvasLoop = () => {
+                if (drawRafId) {
+                    cancelAnimationFrame(drawRafId);
+                    drawRafId = null;
+                }
+            };
 
             recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-            recorder.onstop = () => {
+            recorder.onstop = async () => {
+                stopCanvasLoop();
                 wrap.classList.add('hidden');
                 const blob = new Blob(chunks, { type: 'video/webm' });
                 const dlUrl = URL.createObjectURL(blob);
@@ -1607,14 +1713,53 @@
                 a.click();
                 document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
-                persistCreditsToSupabase(state.credits - CREDIT_PER_DOWNLOADED_CLIP);
-                showToast(`Clip #${id} descărcat! S-a consumat 1 credit (1 credit = 1 clip descărcat).`, 'success');
+
+                if (!alreadyPaid) {
+                    if (!Array.isArray(state.paidClipIds)) state.paidClipIds = [];
+                    if (!state.paidClipIds.includes(Number(id))) {
+                        state.paidClipIds.push(Number(id));
+                    }
+                    await persistCreditsToSupabase(state.credits - CREDIT_PER_DOWNLOADED_CLIP);
+                    enforcePromoWatermarkGuard();
+                    renderClips();
+                    showToast(`Clip #${id} plătit cu 1 credit! Reclama clipora.ro a fost eliminată de pe acest clip.`, 'success');
+                } else {
+                    showToast(`Clip #${id} descărcat (deja achitat cu credite).`, 'success');
+                }
             };
 
             vid.currentTime = start;
             vid.muted = false;
             vid.play();
             recorder.start();
+
+            if (renderCanvas && renderCtx && !alreadyPaid) {
+                const drawFrameWithPromo = () => {
+                    try {
+                        renderCtx.drawImage(vid, 0, 0, renderCanvas.width, renderCanvas.height);
+                        renderCtx.save();
+                        renderCtx.translate(renderCanvas.width / 2, renderCanvas.height / 2);
+                        renderCtx.rotate((-22 * Math.PI) / 180);
+                        renderCtx.font = '800 26px "Space Grotesk", sans-serif';
+                        renderCtx.textAlign = 'center';
+                        renderCtx.textBaseline = 'middle';
+                        renderCtx.fillStyle = 'rgba(9, 9, 11, 0.42)';
+                        renderCtx.fillRect(-105, -24, 210, 48);
+                        renderCtx.strokeStyle = 'rgba(180, 255, 57, 0.5)';
+                        renderCtx.lineWidth = 2;
+                        renderCtx.strokeRect(-105, -24, 210, 48);
+                        renderCtx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+                        renderCtx.fillText('clipora.ro', 0, 1);
+                        renderCtx.restore();
+                    } catch (_drawErr) {
+                        // Ignorăm eventualele cadre neîncărcate încă
+                    }
+                    if (!vid.paused && !vid.ended && recorder.state === 'recording') {
+                        drawRafId = requestAnimationFrame(drawFrameWithPromo);
+                    }
+                };
+                drawRafId = requestAnimationFrame(drawFrameWithPromo);
+            }
 
             const totalMs = Math.max(1000, (end - start) * 1000);
             const startedAt = Date.now();
@@ -1818,6 +1963,8 @@
             recalcEstimate();
             updateCreditsUI();
             renderClips();
+            enforcePromoWatermarkGuard();
+            setInterval(enforcePromoWatermarkGuard, 800);
             lucide.createIcons();
 
             if (supabaseClient) {
