@@ -1666,18 +1666,63 @@
             let renderCanvas = null;
             let renderCtx = null;
             let drawRafId = null;
+            let audioCtx = null;
+            let audioSourceNode = null;
+            let audioDestNode = null;
 
-            if (!alreadyPaid && typeof document.createElement === 'function') {
+            // Formatul vertical pentru TikTok / Reels este 9:16 (latime 540, inaltime 960)
+            const TIKTOK_WIDTH = 540;
+            const TIKTOK_HEIGHT = 960;
+
+            if (typeof document.createElement === 'function') {
                 renderCanvas = document.createElement('canvas');
-                renderCanvas.width = 540;
-                renderCanvas.height = 960;
+                renderCanvas.width = TIKTOK_WIDTH;
+                renderCanvas.height = TIKTOK_HEIGHT;
                 renderCtx = renderCanvas.getContext('2d');
                 if (renderCtx && typeof renderCanvas.captureStream === 'function') {
                     streamToRecord = renderCanvas.captureStream(30);
-                    if (typeof vid.captureStream === 'function') {
-                        const srcStream = vid.captureStream();
-                        srcStream.getAudioTracks().forEach(track => streamToRecord.addTrack(track));
+                }
+            }
+
+            // Atașăm pista audio reală din elementul <video> la fluxul înregistrat
+            try {
+                const rawCapture = typeof vid.captureStream === 'function'
+                    ? vid.captureStream()
+                    : (typeof vid.mozCaptureStream === 'function' ? vid.mozCaptureStream() : null);
+
+                const audioTracksFromCapture = rawCapture ? rawCapture.getAudioTracks() : [];
+                if (audioTracksFromCapture.length > 0 && streamToRecord) {
+                    audioTracksFromCapture.forEach(track => {
+                        if (track.enabled) {
+                            streamToRecord.addTrack(track);
+                        }
+                    });
+                } else {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx && streamToRecord) {
+                        audioCtx = new AudioCtx();
+                        if (audioCtx.state === 'suspended') {
+                            audioCtx.resume().catch(() => {});
+                        }
+                        audioDestNode = audioCtx.createMediaStreamDestination();
+                        audioSourceNode = audioCtx.createMediaElementSource(vid);
+                        // Conectăm atât la difuzoare (ca utilizatorul să audă) cât și la destinația de înregistrare
+                        audioSourceNode.connect(audioCtx.destination);
+                        audioSourceNode.connect(audioDestNode);
+                        audioDestNode.stream.getAudioTracks().forEach(track => {
+                            streamToRecord.addTrack(track);
+                        });
                     }
+                }
+            } catch (_audioErr) {
+                // Dacă elementul video este deja conectat la un AudioContext anterior, folosim fallback-ul de captură
+                try {
+                    const fallbackStream = typeof vid.captureStream === 'function' ? vid.captureStream() : null;
+                    if (fallbackStream && streamToRecord) {
+                        fallbackStream.getAudioTracks().forEach(t => streamToRecord.addTrack(t));
+                    }
+                } catch (_fbErr) {
+                    // Continuăm cu fluxul video chiar dacă pista audio nu poate fi extrasă
                 }
             }
 
@@ -1691,14 +1736,33 @@
                 return;
             }
 
-            const recorder = new MediaRecorder(streamToRecord, { mimeType: 'video/webm' });
+            let recorder;
+            try {
+                const preferredMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+                    ? 'video/webm;codecs=vp9,opus'
+                    : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm');
+                recorder = new MediaRecorder(streamToRecord, { mimeType: preferredMime });
+            } catch (_recErr) {
+                recorder = new MediaRecorder(streamToRecord);
+            }
 
             const stopCanvasLoop = () => {
                 if (drawRafId) {
                     cancelAnimationFrame(drawRafId);
                     drawRafId = null;
                 }
+                try {
+                    if (audioSourceNode) audioSourceNode.disconnect();
+                    if (audioDestNode) audioDestNode.disconnect();
+                    if (audioCtx && audioCtx.state !== 'closed') {
+                        audioCtx.close().catch(() => {});
+                    }
+                } catch (_cleanAudioErr) {
+                    // Ignorăm erorile la curățarea nodurilor audio
+                }
             };
+
+            let creditChargedForThisExport = false;
 
             recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
             recorder.onstop = async () => {
@@ -1708,23 +1772,23 @@
                 const dlUrl = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = dlUrl;
-                a.download = `clipora-segment-${id}.webm`;
+                a.download = `clipora-9x16-segment-${id}.webm`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
 
-                if (!alreadyPaid) {
+                if (!alreadyPaid && !creditChargedForThisExport) {
+                    creditChargedForThisExport = true;
                     if (!Array.isArray(state.paidClipIds)) state.paidClipIds = [];
                     if (!state.paidClipIds.includes(Number(id))) {
                         state.paidClipIds.push(Number(id));
                     }
                     await persistCreditsToSupabase(state.credits - CREDIT_PER_DOWNLOADED_CLIP);
-                    enforcePromoWatermarkGuard();
                     renderClips();
-                    showToast(`Clip #${id} plătit cu 1 credit! Reclama clipora.ro a fost eliminată de pe acest clip.`, 'success');
+                    showToast(`Clip #${id} descărcat în format 9:16! S-a scăzut 1 credit și reclama clipora.ro a fost eliminată.`, 'success');
                 } else {
-                    showToast(`Clip #${id} descărcat (deja achitat cu credite).`, 'success');
+                    showToast(`Clip #${id} descărcat în format 9:16 (deja achitat cu 1 credit).`, 'success');
                 }
             };
 
@@ -1733,41 +1797,70 @@
             vid.play();
             recorder.start();
 
-            if (renderCanvas && renderCtx && !alreadyPaid) {
-                const drawFrameWithPromo = () => {
+            if (renderCanvas && renderCtx) {
+                const drawVerticalFrame = () => {
                     try {
-                        renderCtx.drawImage(vid, 0, 0, renderCanvas.width, renderCanvas.height);
-                        renderCtx.save();
-                        renderCtx.translate(renderCanvas.width / 2, renderCanvas.height / 2);
-                        renderCtx.rotate((-22 * Math.PI) / 180);
-                        renderCtx.font = '800 26px "Space Grotesk", sans-serif';
-                        renderCtx.textAlign = 'center';
-                        renderCtx.textBaseline = 'middle';
-                        renderCtx.fillStyle = 'rgba(9, 9, 11, 0.42)';
-                        renderCtx.fillRect(-105, -24, 210, 48);
-                        renderCtx.strokeStyle = 'rgba(180, 255, 57, 0.5)';
-                        renderCtx.lineWidth = 2;
-                        renderCtx.strokeRect(-105, -24, 210, 48);
-                        renderCtx.fillStyle = 'rgba(255, 255, 255, 0.68)';
-                        renderCtx.fillText('clipora.ro', 0, 1);
-                        renderCtx.restore();
+                        // Fundal curat 9:16
+                        renderCtx.fillStyle = '#09090b';
+                        renderCtx.fillRect(0, 0, renderCanvas.width, renderCanvas.height);
+
+                        const vw = vid.videoWidth || renderCanvas.width;
+                        const vh = vid.videoHeight || renderCanvas.height;
+
+                        // Incadrare "cover" in format 9:16 fara deformare
+                        const targetRatio = renderCanvas.width / renderCanvas.height;
+                        const sourceRatio = vw / vh;
+                        let drawW = renderCanvas.width;
+                        let drawH = renderCanvas.height;
+                        let offsetX = 0;
+                        let offsetY = 0;
+
+                        if (sourceRatio > targetRatio) {
+                            drawW = renderCanvas.height * sourceRatio;
+                            offsetX = (renderCanvas.width - drawW) / 2;
+                        } else {
+                            drawH = renderCanvas.width / sourceRatio;
+                            offsetY = (renderCanvas.height - drawH) / 2;
+                        }
+
+                        renderCtx.drawImage(vid, offsetX, offsetY, drawW, drawH);
+
+                        if (!alreadyPaid) {
+                            renderCtx.save();
+                            renderCtx.translate(renderCanvas.width / 2, renderCanvas.height / 2);
+                            renderCtx.rotate((-22 * Math.PI) / 180);
+                            renderCtx.font = '800 26px "Space Grotesk", sans-serif';
+                            renderCtx.textAlign = 'center';
+                            renderCtx.textBaseline = 'middle';
+                            renderCtx.fillStyle = 'rgba(9, 9, 11, 0.42)';
+                            renderCtx.fillRect(-105, -24, 210, 48);
+                            renderCtx.strokeStyle = 'rgba(180, 255, 57, 0.5)';
+                            renderCtx.lineWidth = 2;
+                            renderCtx.strokeRect(-105, -24, 210, 48);
+                            renderCtx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+                            renderCtx.fillText('clipora.ro', 0, 1);
+                            renderCtx.restore();
+                        }
                     } catch (_drawErr) {
                         // Ignorăm eventualele cadre neîncărcate încă
                     }
                     if (!vid.paused && !vid.ended && recorder.state === 'recording') {
-                        drawRafId = requestAnimationFrame(drawFrameWithPromo);
+                        drawRafId = requestAnimationFrame(drawVerticalFrame);
                     }
                 };
-                drawRafId = requestAnimationFrame(drawFrameWithPromo);
+                drawRafId = requestAnimationFrame(drawVerticalFrame);
             }
 
             const totalMs = Math.max(1000, (end - start) * 1000);
             const startedAt = Date.now();
+            let finishedExport = false;
             const timer = setInterval(() => {
+                if (finishedExport) return;
                 const elapsed = Date.now() - startedAt;
                 const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
                 bar.style.width = pct + '%';
                 if (vid.currentTime >= end || elapsed >= totalMs + 300) {
+                    finishedExport = true;
                     clearInterval(timer);
                     vid.pause();
                     if (recorder.state === 'recording') recorder.stop();
