@@ -1162,7 +1162,7 @@
                         ${state.isRealVideo && state.videoUrl ? `
                             <video id="vid-${clip.id}" src="${state.videoUrl}" class="video-916" playsinline preload="metadata"
                                    onloadedmetadata="this.currentTime = ${clip.startTime}"
-                                   ontimeupdate="enforceSegmentBounds(this, ${clip.startTime}, ${clip.endTime})"></video>
+                                   ontimeupdate="enforceSegmentBounds(this, ${clip.startTime}, ${clip.endTime}, ${clip.id})"></video>
                         ` : ''}
                         <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
                             <span class="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur text-lime-electric text-[11px] font-extrabold flex items-center gap-1">
@@ -1171,7 +1171,7 @@
                             <span class="px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-mono">${formatTime(clip.startTime)} - ${formatTime(clip.endTime)}</span>
                         </div>
 
-                        <div id="cap-overlay-${clip.id}" class="absolute bottom-14 left-2 right-2 text-center z-10 pointer-events-none">
+                        <div id="cap-overlay-${clip.id}" class="absolute bottom-14 left-2 right-2 text-center z-10 pointer-events-none transition-opacity duration-300">
                             ${getCaptionHtml(clip.hook)}
                         </div>
 
@@ -1426,90 +1426,71 @@
                 { p: 100, text: 'Gata! Clipurile sunt pregătite.', id: 'done' }
             ];
 
-            let current = 0;
-            bar.style.width = '0%';
-            percent.textContent = '0%';
-
-            const interval = setInterval(() => {
-                if (current >= steps.length) {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                        buildSegments();
-                        renderClips();
-                        document.getElementById('clips-subtitle').textContent = `Generate din: „${state.selectedVideoTitle}” • ${state.clips.length} segmente (1 credit = 1 clip descărcat).`;
-                        showToast(`Succes! ${state.clips.length} clipuri pregătite. 1 credit se consumă la descărcarea fiecărui clip.`, 'success');
-                        switchTab('clips');
-                    }, 350);
-                    return;
-                }
-
-                const s = steps[current];
+            for (let i = 0; i < steps.length; i++) {
+                const s = steps[i];
                 bar.style.width = s.p + '%';
                 percent.textContent = s.p + '%';
                 stepText.textContent = s.text;
 
-                if (s.id !== 'done') {
-                    const stepEl = document.getElementById(s.id);
-                    if (stepEl) {
-                        stepEl.className = 'flex items-center gap-2.5 text-white font-semibold';
-                        stepEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-lime-electric"></i> ${stepEl.textContent.trim()}`;
-                        lucide.createIcons();
+                if (i > 0 && steps[i - 1].id !== 'done') {
+                    const prevEl = document.getElementById(steps[i - 1].id);
+                    if (prevEl) {
+                        prevEl.className = 'flex items-center gap-2.5 text-lime-electric';
+                        prevEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-lime-electric"></i> ${prevEl.textContent.trim()}`;
                     }
                 }
-                current++;
-            }, 450);
-        }
-
-        function toggleAiBackendConfig() {
-            const checked = Boolean(document.getElementById('ai-backend-toggle')?.checked);
-            const panel = document.getElementById('ai-backend-panel');
-            const badge = document.getElementById('ai-backend-status');
-            if (panel) panel.classList.toggle('hidden', !checked);
-            if (badge) {
-                if (checked) {
-                    badge.textContent = 'Server AI Activ';
-                    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric';
-                } else {
-                    badge.textContent = 'Gratuit • Mod Browser';
-                    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric';
+                if (s.id !== 'done') {
+                    const currEl = document.getElementById(s.id);
+                    if (currEl) {
+                        currEl.className = 'flex items-center gap-2.5 text-white font-semibold';
+                        currEl.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 text-lime-electric animate-spin"></i> ${currEl.textContent.trim()}`;
+                    }
                 }
+                lucide.createIcons();
+                await new Promise(r => setTimeout(r, 320));
             }
-            saveExternalEndpoints();
+
+            buildSegments();
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            renderClips();
+            showToast(`Am pregătit ${state.clips.length} mini-clipuri! Se consumă 1 credit doar per clip descărcat.`, 'success');
+            switchTab('clips');
         }
 
         function detectViralMomentsAI() {
-            buildSegments();
-            const hooks = buildPromptSmartLines();
-            state.clips = state.clips.map((clip, index) => ({
-                ...clip,
-                score: Math.min(99, 92 + ((index * 2) % 8)),
-                hook: hooks[index % hooks.length],
-                title: `Mini-Clip #${index + 1} (${formatTime(clip.startTime)} - ${formatTime(clip.endTime)})`
-            }));
-            renderClips();
-            showToast(
-                state.videoPrompt
-                    ? `Am extras ${state.clips.length} mini-clipuri pe baza promptului tău.`
-                    : `Am extras ${state.clips.length} mini-clipuri din momentele cheie, cu subtitrare inclusă.`,
-                'success'
-            );
-            switchTab('clips');
+            const totalDur = state.isRealVideo && state.videoDurationSec > 0
+                ? state.videoDurationSec
+                : state.selectedVideoMinutes * 60;
+            const highlightCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
+            state.estimatedClips = highlightCount;
+            state.cost = highlightCount * CREDIT_PER_DOWNLOADED_CLIP;
+            recalcEstimate();
+            showToast(`Am selectat ${highlightCount} momente cheie (${state.cost} credite la descărcarea tuturor).`, 'info');
         }
 
         async function buyCredits(amount, planName) {
             saveExternalEndpoints();
-            const checkoutUrl = document.getElementById('stripe-checkout-url')?.value?.trim();
-            const planInfo = STRIPE_PRICING_MAP[planName] || { priceRon: 90, credits: amount, perClipRon: 1.5, billingType: 'one_time' };
+            const planInfo = STRIPE_PRICING_MAP[planName] || {
+                priceRon: Math.round((amount || 60) * 1.5),
+                credits: amount || 60,
+                perClipRon: 1.5,
+                billingType: 'one_time'
+            };
 
-            if (checkoutUrl) {
+            if (!state.user) {
+                showToast('Creează sau autentifică-te în contul tău Clipora pentru a primi și salva creditele.', 'info');
+                openAuthModal();
+                return;
+            }
+
+            const stripeCheckoutUrl = (document.getElementById('stripe-checkout-url')?.value || '').trim();
+            if (stripeCheckoutUrl) {
                 try {
-                    const targetUrl = new URL(checkoutUrl);
+                    const targetUrl = new URL(stripeCheckoutUrl);
                     targetUrl.searchParams.set('plan', planName);
                     targetUrl.searchParams.set('credits', String(planInfo.credits));
                     targetUrl.searchParams.set('price_ron', String(planInfo.priceRon));
-                    targetUrl.searchParams.set('billing', planInfo.billingType);
                     if (state.user?.email) {
                         targetUrl.searchParams.set('prefilled_email', state.user.email);
                     }
