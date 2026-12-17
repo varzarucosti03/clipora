@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
         tailwind.config = {
@@ -161,6 +163,12 @@
                         <span class="text-xs text-zinc-400 hidden sm:inline">Credite</span>
                     </div>
                     <span class="ml-1 text-lime-electric text-xs font-bold bg-lime-electric/10 px-1.5 py-0.5 rounded-lg group-hover:bg-lime-electric group-hover:text-black transition-colors">+</span>
+                </button>
+
+                <!-- Auth Button (Login / User Email) -->
+                <button id="auth-nav-btn" onclick="openAuthModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol hover:border-lime-electric/60 text-xs sm:text-sm font-semibold text-white transition-all">
+                    <i data-lucide="user" class="w-4 h-4 text-lime-electric"></i>
+                    <span id="auth-btn-label">Intră în cont</span>
                 </button>
             </div>
         </div>
@@ -516,75 +524,60 @@
                 <div id="step-2" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Împărțire în segmente consecutive</div>
                 <div id="step-3" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Aplicare cadru vertical 9:16</div>
                 <div id="step-4" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Pregătire preview & export</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== PREVIEW MODAL ==================== -->
-    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
-        <div class="bg-surface border border-borderCol rounded-3xl max-w-3xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-2xl">
-            <!-- Left: Vertical 9:16 simulated player -->
-            <div id="modal-player-bg" class="relative aspect-[9/16] max-h-[75vh] mx-auto w-full bg-gradient-to-br from-emerald-950 via-zinc-900 to-black flex flex-col justify-between p-5">
-                <div class="flex justify-between items-center">
-                    <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-lime-electric text-xs font-extrabold flex items-center gap-1">
-                        <i data-lucide="flame" class="w-3.5 h-3.5 fill-lime-electric"></i> <span id="modal-score">96</span>/100
-                    </span>
-                    <span id="modal-duration" class="px-2 py-0.5 rounded-md bg-black/60 text-white text-xs font-mono">00:42</span>
-                </div>
-
-                <!-- Center simulated caption -->
-                <div class="text-center px-3 animate-caption-pop">
-                    <p id="modal-caption-preview" class="caption-hormozi text-2xl">
-                        ACEASTA ESTE <span>REGULA DE AUR</span> ÎN AFACERI
+    <!-- ==================== AUTH MODAL (SUPABASE) ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-surface border border-borderCol rounded-3xl max-w-md w-full p-7 shadow-2xl space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 id="auth-modal-title" class="font-display font-extrabold text-2xl text-white">Contul tău Clipora</h3>
+                    <p id="auth-modal-subtitle" class="text-xs text-zinc-400 mt-1">
+                        Salvează creditele în cloud și accesează-le de pe orice dispozitiv.
                     </p>
                 </div>
-
-                <!-- Play bar simulation -->
-                <div class="space-y-2">
-                    <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                        <div class="w-2/3 h-full bg-lime-electric"></div>
-                    </div>
-                    <div class="flex items-center justify-between text-white/80 text-xs">
-                        <span class="flex items-center gap-1"><i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> Previzualizare Demo</span>
-                        <span>9:16 • 1080p</span>
-                    </div>
-                </div>
+                <button onclick="closeAuthModal()" class="p-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-800 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
 
-            <!-- Right: Details & Actions -->
-            <div class="p-6 flex flex-col justify-between space-y-5">
-                <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <h3 id="modal-title" class="font-display font-bold text-xl text-white leading-snug">Titlu Clip</h3>
-                        <button onclick="closePreviewModal()" class="p-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-800 text-zinc-400 hover:text-white">
-                            <i data-lucide="x" class="w-5 h-5"></i>
-                        </button>
-                    </div>
-
-                    <div class="bg-[#0d0d11] border border-borderCol rounded-2xl p-4 space-y-2">
-                        <p class="text-xs font-semibold text-lime-electric uppercase tracking-wider">Transcriere AI</p>
-                        <p id="modal-transcript" class="text-sm text-zinc-300 leading-relaxed">
-                            „Oamenii nu cumpără produsul tău, cumpără versiunea lor mai bună după ce îl folosesc. De aceea…”
-                        </p>
-                    </div>
-
-                    <div class="bg-[#0d0d11] border border-borderCol rounded-2xl p-4 space-y-1.5">
-                        <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Descriere sugerată TikTok</p>
-                        <p id="modal-tiktok-desc" class="text-xs text-zinc-300">
-                            Adevărul dur despre afaceri 🔥 #podcastromania #business #viral #clipora
-                        </p>
-                    </div>
+            <!-- Logged-in View -->
+            <div id="auth-logged-in-box" class="hidden space-y-4">
+                <div class="p-4 rounded-2xl bg-[#0d0d11] border border-borderCol space-y-1.5">
+                    <p class="text-xs text-zinc-400">Autentificat ca:</p>
+                    <p id="auth-user-email" class="text-sm font-bold text-lime-electric break-all"></p>
+                    <p class="text-xs text-zinc-400 pt-1">Credite sincronizate în Supabase: <span id="auth-user-credits" class="text-white font-bold">150</span></p>
                 </div>
-
-                <div class="space-y-2.5 pt-4 border-t border-borderCol">
-                    <button onclick="downloadClip()" class="w-full py-3 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-bold text-sm flex items-center justify-center gap-2 transition-colors">
-                        <i data-lucide="download" class="w-4 h-4"></i> Descarcă MP4 (HD)
-                    </button>
-                    <button onclick="copyDescription()" class="w-full py-3 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
-                        <i data-lucide="copy" class="w-4 h-4"></i> Copiază Descrierea TikTok
-                    </button>
-                </div>
+                <button onclick="signOutSupabase()" class="w-full py-3 rounded-xl bg-surfaceHover hover:bg-red-950/60 border border-borderCol hover:border-red-500/50 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                    <i data-lucide="log-out" class="w-4 h-4 text-red-400"></i> Deconectează-te
+                </button>
             </div>
+
+            <!-- Login / Register Form -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div class="flex rounded-xl bg-[#0d0d11] p-1 border border-borderCol">
+                    <button type="button" id="mode-login-btn" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all">
+                        Autentificare
+                    </button>
+                    <button type="button" id="mode-signup-btn" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all">
+                        Creează cont (+150 credite)
+                    </button>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-zinc-400">Adresă de email</label>
+                    <input id="auth-email" type="email" required placeholder="nume@exemplu.ro"
+                           class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-colors">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-zinc-400">Parolă</label>
+                    <input id="auth-password" type="password" required minlength="6" placeholder="Minim 6 caractere"
+                           class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition-colors">
+                </div>
+
+                <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-sm shadow-lime-glow transition-all">
+                    Intră în cont
+                </button>
+            </form>
         </div>
     </div>
 
@@ -593,9 +586,24 @@
 
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
+        // Supabase Configuration
+        const SUPABASE_URL = 'https://katxwxkcoplzgqkrgggc.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_j2hGGLJgXXLsKp1eSFZg5w_FX795vrT';
+        let supabaseClient = null;
+
+        try {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+        } catch (err) {
+            console.warn('Supabase client init fallback:', err);
+        }
+
         // Application State
         const state = {
             credits: 150,
+            user: null,
+            authMode: 'login',
             selectedVideoTitle: 'Podcast despre Afaceri & Marketing',
             selectedVideoMinutes: 12,
             videoUrl: null,
@@ -645,10 +653,190 @@
         }
 
         // Initialize Lucide icons & render initial clips
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
             renderClips();
+            await initAuthSession();
         });
+
+        // ==================== SUPABASE AUTH & CREDITS SYNC ====================
+        async function initAuthSession() {
+            if (!supabaseClient) return;
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                state.user = session?.user || null;
+                updateAuthUI();
+                if (state.user) {
+                    await fetchUserCredits(state.user.id);
+                }
+
+                supabaseClient.auth.onAuthStateChange(async (_event, sessionData) => {
+                    state.user = sessionData?.user || null;
+                    updateAuthUI();
+                    if (state.user) {
+                        await fetchUserCredits(state.user.id);
+                    } else {
+                        state.credits = 150;
+                        document.getElementById('credit-count').textContent = state.credits;
+                    }
+                });
+            } catch (e) {
+                console.warn('Session check error:', e);
+            }
+        }
+
+        async function fetchUserCredits(userId) {
+            if (!supabaseClient || !userId) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('credits')
+                    .eq('id', userId)
+                    .single();
+
+                if (!error && data && typeof data.credits === 'number') {
+                    state.credits = data.credits;
+                    document.getElementById('credit-count').textContent = state.credits;
+                    const authCreditsEl = document.getElementById('auth-user-credits');
+                    if (authCreditsEl) authCreditsEl.textContent = state.credits;
+                }
+            } catch (e) {
+                console.warn('Fetch credits error:', e);
+            }
+        }
+
+        async function persistCreditsToSupabase(newCredits) {
+            state.credits = Math.max(0, newCredits);
+            document.getElementById('credit-count').textContent = state.credits;
+            const authCreditsEl = document.getElementById('auth-user-credits');
+            if (authCreditsEl) authCreditsEl.textContent = state.credits;
+
+            if (!supabaseClient || !state.user) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({
+                        credits: state.credits,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', state.user.id);
+
+                if (error) {
+                    console.warn('Update credits error:', error.message);
+                }
+            } catch (e) {
+                console.warn('Persist credits exception:', e);
+            }
+        }
+
+        function updateAuthUI() {
+            const label = document.getElementById('auth-btn-label');
+            const loggedInBox = document.getElementById('auth-logged-in-box');
+            const authForm = document.getElementById('auth-form');
+            const emailText = document.getElementById('auth-user-email');
+            const authCreditsEl = document.getElementById('auth-user-credits');
+
+            if (state.user) {
+                const shortName = state.user.email ? state.user.email.split('@')[0] : 'Cont activ';
+                if (label) label.textContent = shortName;
+                if (emailText) emailText.textContent = state.user.email || '';
+                if (authCreditsEl) authCreditsEl.textContent = state.credits;
+                if (loggedInBox) loggedInBox.classList.remove('hidden');
+                if (authForm) authForm.classList.add('hidden');
+            } else {
+                if (label) label.textContent = 'Intră în cont';
+                if (loggedInBox) loggedInBox.classList.add('hidden');
+                if (authForm) authForm.classList.remove('hidden');
+            }
+        }
+
+        function openAuthModal() {
+            updateAuthUI();
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setAuthMode(mode) {
+            state.authMode = mode;
+            const loginBtn = document.getElementById('mode-login-btn');
+            const signupBtn = document.getElementById('mode-signup-btn');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                loginBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all';
+                signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
+                submitBtn.textContent = 'Intră în cont';
+            } else {
+                signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all';
+                loginBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
+                submitBtn.textContent = 'Creează cont gratuit';
+            }
+        }
+
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            if (!supabaseClient) {
+                showToast('Clientul Supabase nu este disponibil.', 'error');
+                return;
+            }
+
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const submitBtn = document.getElementById('auth-submit-btn');
+            submitBtn.disabled = true;
+
+            try {
+                if (state.authMode === 'signup') {
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    showToast(
+                        data.session
+                            ? 'Cont creat! Ai primit 150 de credite în cloud.'
+                            : 'Cont creat! Verifică emailul (dacă este activată confirmarea) sau autentifică-te.',
+                        'success'
+                    );
+                    if (data.session) {
+                        state.user = data.user;
+                        await fetchUserCredits(data.user.id);
+                        updateAuthUI();
+                        closeAuthModal();
+                    }
+                } else {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    state.user = data.user;
+                    await fetchUserCredits(data.user.id);
+                    updateAuthUI();
+                    closeAuthModal();
+                    showToast('Autentificare reușită! Creditele au fost sincronizate.', 'success');
+                }
+            } catch (err) {
+                showToast(err.message || 'Eroare la autentificare.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function signOutSupabase() {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.auth.signOut();
+                state.user = null;
+                updateAuthUI();
+                closeAuthModal();
+                showToast('Te-ai deconectat din cont.', 'info');
+            } catch (err) {
+                showToast('Eroare la deconectare.', 'error');
+            }
+        }
 
         // Navigation / Tabs
         function switchTab(tabId) {
@@ -1001,8 +1189,7 @@
                     setTimeout(() => {
                         modal.classList.add('hidden');
                         modal.classList.remove('flex');
-                        state.credits -= state.cost;
-                        document.getElementById('credit-count').textContent = state.credits;
+                        persistCreditsToSupabase(state.credits - state.cost);
                         buildSegments();
                         renderClips();
                         document.getElementById('clips-subtitle').textContent = `Generate din: „${state.selectedVideoTitle}” • ${state.clips.length} segmente verticale 9:16.`;
@@ -1070,8 +1257,7 @@
 
         // Buy Credits Simulation
         function buyCredits(amount, planName) {
-            state.credits += amount;
-            document.getElementById('credit-count').textContent = state.credits;
+            persistCreditsToSupabase(state.credits + amount);
             showToast(`Plată simulată reușită! +${amount} credite adăugate (${planName}).`, 'success');
         }
 
