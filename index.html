@@ -1440,10 +1440,18 @@
         function enforcePromoWatermarkGuard() {
             if (!Array.isArray(state.clips)) return;
             state.clips.forEach(clip => {
-                if (isClipPaidWithCredits(clip.id)) return;
                 const container = document.getElementById('clip-stage-' + clip.id);
                 if (!container) return;
-                let stamp = document.getElementById('clipora-promo-' + clip.id);
+                const existingStamp = document.getElementById('clipora-promo-' + clip.id);
+
+                if (isClipPaidWithCredits(clip.id)) {
+                    if (existingStamp && existingStamp.parentNode) {
+                        existingStamp.parentNode.removeChild(existingStamp);
+                    }
+                    return;
+                }
+
+                let stamp = existingStamp;
                 if (!stamp) {
                     const wrapper = document.createElement('div');
                     wrapper.innerHTML = buildPromoWatermarkMarkup(clip.id).trim();
@@ -1781,13 +1789,19 @@
                 if (!alreadyPaid && !creditChargedForThisExport) {
                     creditChargedForThisExport = true;
                     if (!Array.isArray(state.paidClipIds)) state.paidClipIds = [];
-                    if (!state.paidClipIds.includes(Number(id))) {
-                        state.paidClipIds.push(Number(id));
+                    const numericId = Number(id);
+                    if (!state.paidClipIds.includes(numericId)) {
+                        state.paidClipIds.push(numericId);
                     }
-                    await persistCreditsToSupabase(state.credits - CREDIT_PER_DOWNLOADED_CLIP);
+                    state.credits = Math.max(0, (parseInt(state.credits, 10) || 0) - CREDIT_PER_DOWNLOADED_CLIP);
+                    updateCreditsUI();
+                    await persistCreditsToSupabase(state.credits);
                     renderClips();
+                    enforcePromoWatermarkGuard();
                     showToast(`Clip #${id} descărcat în format 9:16! S-a scăzut 1 credit și reclama clipora.ro a fost eliminată.`, 'success');
                 } else {
+                    renderClips();
+                    enforcePromoWatermarkGuard();
                     showToast(`Clip #${id} descărcat în format 9:16 (deja achitat cu 1 credit).`, 'success');
                 }
             };
@@ -1807,7 +1821,7 @@
                         const vw = vid.videoWidth || renderCanvas.width;
                         const vh = vid.videoHeight || renderCanvas.height;
 
-                        // Incadrare "cover" in format 9:16 fara deformare
+                        // Încadrare identică cu .video-916 din "Clipurile mele" (object-cover 9:16 centrat)
                         const targetRatio = renderCanvas.width / renderCanvas.height;
                         const sourceRatio = vw / vh;
                         let drawW = renderCanvas.width;
@@ -1825,7 +1839,8 @@
 
                         renderCtx.drawImage(vid, offsetX, offsetY, drawW, drawH);
 
-                        if (!alreadyPaid) {
+                        const clipStillUnpaid = !isClipPaidWithCredits(id) && !alreadyPaid;
+                        if (clipStillUnpaid) {
                             renderCtx.save();
                             renderCtx.translate(renderCanvas.width / 2, renderCanvas.height / 2);
                             renderCtx.rotate((-22 * Math.PI) / 180);
