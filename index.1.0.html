@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clipora — Transformă videoclipurile lungi în clipuri virale</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        bg: '#09090b',
+                        surface: '#121216',
+                        surfaceHover: '#1a1a20',
+                        borderCol: '#24242c',
+                        lime: {
+                            electric: '#b4ff39',
+                            glow: '#a3e635',
+                            dark: '#84cc16',
+                        }
+                    },
+                    boxShadow: {
+                        'lime-glow': '0 0 24px -4px rgba(180, 255, 57, 0.45)',
+                        'lime-soft': '0 0 40px -12px rgba(180, 255, 57, 0.25)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'caption-pop': 'captionPop 2.4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        captionPop: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.06)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+        }
+        /* Subtle noise / grid background */
+        .bg-grid {
+            background-image: radial-gradient(rgba(180, 255, 57, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b4ff39;
+        }
+        /* Caption Styles */
+        .caption-hormozi {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #facc15;
+            text-shadow: 0 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+            line-height: 1.1;
+        }
+        .caption-minimal {
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+        .caption-tiktok {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #09090b;
+            background: #a3e635;
+            padding: 4px 10px;
+            border-radius: 6px;
+            box-shadow: 3px 3px 0 #000;
+        }
+        .video-916 {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="bg-grid min-h-screen flex flex-col selection:bg-lime-electric selection:text-black">
+
+    <!-- ==================== HEADER / NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-[#09090b]/85 backdrop-blur-xl border-b border-borderCol">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Logo -->
+            <button onclick="switchTab('create')" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-lime-electric flex items-center justify-center shadow-lime-glow group-hover:scale-105 transition-transform">
+                    <i data-lucide="scissors" class="w-5 h-5 text-black stroke-[2.5]"></i>
+                </div>
+                <span class="font-display font-extrabold text-xl tracking-tight text-white">
+                    Clip<span class="text-lime-electric">ora</span>
+                </span>
+            </button>
+
+            <!-- Center Nav (Desktop) -->
+            <nav class="hidden md:flex items-center gap-1 bg-surface p-1 rounded-2xl border border-borderCol">
+                <button data-tab="create" onclick="switchTab('create')" class="nav-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-lime-electric text-black">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    Creează
+                </button>
+                <button data-tab="clips" onclick="switchTab('clips')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover">
+                    <i data-lucide="film" class="w-4 h-4"></i>
+                    Clipurile mele
+                    <span id="clips-badge" class="ml-1 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-zinc-800 text-lime-electric">4</span>
+                </button>
+                <button data-tab="pricing" onclick="switchTab('pricing')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    Prețuri & Credite
+                </button>
+            </nav>
+
+            <!-- Right Actions: Credits Counter -->
+            <div class="flex items-center gap-3">
+                <button onclick="switchTab('pricing')" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surface border border-borderCol hover:border-lime-electric/60 transition-all group">
+                    <div class="w-6 h-6 rounded-full bg-lime-electric/15 flex items-center justify-center">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-lime-electric fill-lime-electric"></i>
+                    </div>
+                    <div class="flex items-baseline gap-1">
+                        <span id="credit-count" class="font-display font-bold text-white text-sm sm:text-base">150</span>
+                        <span class="text-xs text-zinc-400 hidden sm:inline">Credite</span>
+                    </div>
+                    <span class="ml-1 text-lime-electric text-xs font-bold bg-lime-electric/10 px-1.5 py-0.5 rounded-lg group-hover:bg-lime-electric group-hover:text-black transition-colors">+</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom Nav -->
+        <div class="md:hidden flex items-center justify-around border-t border-borderCol bg-[#09090b]/95 px-2 py-2">
+            <button data-tab="create" onclick="switchTab('create')" class="mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-lime-electric">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Creează
+            </button>
+            <button data-tab="clips" onclick="switchTab('clips')" class="mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-zinc-400">
+                <i data-lucide="film" class="w-4 h-4"></i> Clipuri
+            </button>
+            <button data-tab="pricing" onclick="switchTab('pricing')" class="mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-zinc-400">
+                <i data-lucide="zap" class="w-4 h-4"></i> Credite
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- ========== TAB 1: CREEAZĂ CLIPURI ========== -->
+        <section id="tab-create" class="tab-section space-y-8">
+            <!-- Hero Banner -->
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-electric/10 border border-lime-electric/30 text-lime-electric text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-lime-electric animate-pulse"></span>
+                    Prototip Interactiv • AI Video Clipper 9:16
+                </div>
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
+                    1 video lung = <span class="text-lime-electric underline decoration-lime-electric/30 decoration-4 underline-offset-4">10 clipuri virale</span> în câteva minute.
+                </h1>
+                <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto">
+                    Încarcă un podcast, interviu sau vlog. AI-ul nostru găsește momentele cu cel mai mare potențial viral, le taie vertical (9:16) și adaugă subtitrări dinamice pentru TikTok & Reels.
+                </p>
+            </div>
+
+            <!-- Main Workspace Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left: Upload / Input (7 cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Upload Card -->
+                    <div class="bg-surface border border-borderCol rounded-3xl p-6 shadow-lime-soft">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-lime-electric text-black text-xs font-extrabold flex items-center justify-center">1</span>
+                                Încarcă videoclipul sursă
+                            </h2>
+                            <span id="selected-source-badge" class="hidden text-xs font-semibold text-lime-electric bg-lime-electric/10 px-2.5 py-1 rounded-full flex items-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Pregătit
+                            </span>
+                        </div>
+
+                        <!-- Drag & Drop Zone -->
+                        <div id="dropzone" onclick="document.getElementById('file-input').click()"
+                             class="border-2 border-dashed border-borderCol hover:border-lime-electric/70 bg-[#0d0d11] rounded-2xl p-8 text-center cursor-pointer transition-all group">
+                            <input type="file" id="file-input" accept="video/mp4,video/quicktime,video/webm" class="hidden" onchange="handleFileSelect(event)">
+                            <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-surface border border-borderCol group-hover:border-lime-electric/50 group-hover:bg-lime-electric/10 flex items-center justify-center transition-all">
+                                <i data-lucide="upload-cloud" class="w-7 h-7 text-zinc-400 group-hover:text-lime-electric transition-colors"></i>
+                            </div>
+                            <p id="dropzone-title" class="text-white font-semibold text-base mb-1">
+                                Trage un fișier video aici sau <span class="text-lime-electric underline">alege din calculator</span>
+                            </p>
+                            <p id="dropzone-subtitle" class="text-zinc-500 text-xs sm:text-sm">
+                                Suportă MP4, MOV, WebM • Durată recomandată: 1 min – 2 ore
+                            </p>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="flex items-center gap-3 my-5">
+                            <div class="h-px flex-1 bg-borderCol"></div>
+                            <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">sau lipește un link YouTube</span>
+                            <div class="h-px flex-1 bg-borderCol"></div>
+                        </div>
+
+                        <!-- YouTube URL Input -->
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative flex-1">
+                                <i data-lucide="link-2" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input id="yt-url-input" type="text" placeholder="https://www.youtube.com/watch?v=..."
+                                       class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition-colors">
+                            </div>
+                            <button onclick="handleYoutubePaste()" class="px-5 py-3 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-sm font-semibold text-white transition-colors whitespace-nowrap">
+                                Preia Video
+                            </button>
+                        </div>
+
+                        <!-- Demo Videos Quick Select -->
+                        <div class="mt-6 pt-5 border-t border-borderCol">
+                            <p class="text-xs font-medium text-zinc-400 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="play-circle" class="w-3.5 h-3.5 text-lime-electric"></i>
+                                Nu ai un video la îndemână? Testează instant cu un demo:
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button onclick="selectDemoVideo('Podcast despre Afaceri & Marketing', 12, 'bg-gradient-to-br from-emerald-950 via-zinc-900 to-black')"
+                                        class="demo-btn text-left p-3 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric/60 transition-all flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-lime-electric/20 to-emerald-900 flex items-center justify-center shrink-0">
+                                        <i data-lucide="mic" class="w-5 h-5 text-lime-electric"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-white truncate">Podcast Afaceri</p>
+                                        <p class="text-xs text-zinc-400">12 min • 20 credite</p>
+                                    </div>
+                                </button>
+                                <button onclick="selectDemoVideo('Interviu AI & Viitorul Tehnologiei', 45, 'bg-gradient-to-br from-indigo-950 via-zinc-900 to-black')"
+                                        class="demo-btn text-left p-3 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric/60 transition-all flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-sky-500/20 to-indigo-900 flex items-center justify-center shrink-0">
+                                        <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-white truncate">Interviu Tech & AI</p>
+                                        <p class="text-xs text-zinc-400">45 min • 45 credite</p>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Settings & Generate (5 cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-surface border border-borderCol rounded-3xl p-6 space-y-6">
+                        <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-lime-electric text-black text-xs font-extrabold flex items-center justify-center">2</span>
+                            Configurează clipurile
+                        </h2>
+
+                        <!-- Durata preferată -->
+                        <div class="space-y-2.5">
+                            <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Durata clipurilor generate</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="setDurationOption(this, 15, 30)" class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
+                                    15 – 30 secunde
+                                </button>
+                                <button onclick="setDurationOption(this, 30, 60)" class="dur-btn active py-2.5 px-2 rounded-xl text-xs font-semibold border border-lime-electric bg-lime-electric/10 text-lime-electric transition-all">
+                                    30 – 60 sec (Recomandat)
+                                </button>
+                                <button onclick="setDurationOption(this, 60, 90)" class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
+                                    60 – 90 secunde
+                                </button>
+                                <button onclick="setDurationOption(this, 120, 180)" class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
+                                    2 – 3 minute
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Stil Subtitrări -->
+                        <div class="space-y-2.5">
+                            <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Stil subtitrări AI</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="setCaptionStyle(this, 'tiktok')" class="cap-btn active p-3 rounded-xl border border-lime-electric bg-lime-electric/10 text-left transition-all">
+                                    <div class="h-8 flex items-center justify-center mb-1.5">
+                                        <span class="caption-tiktok text-[10px]">TIKTOK LIME</span>
+                                    </div>
+                                    <p class="text-[11px] font-semibold text-white text-center">TikTok Lime Bold</p>
+                                </button>
+                                <button onclick="setCaptionStyle(this, 'hormozi')" class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
+                                    <div class="h-8 flex items-center justify-center mb-1.5">
+                                        <span class="caption-hormozi text-xs">HORMOZI</span>
+                                    </div>
+                                    <p class="text-[11px] font-semibold text-zinc-300 text-center">Hormozi Galben</p>
+                                </button>
+                                <button onclick="setCaptionStyle(this, 'minimal')" class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
+                                    <div class="h-8 flex items-center justify-center mb-1.5">
+                                        <span class="caption-minimal text-[10px]">Minimal Alb</span>
+                                    </div>
+                                    <p class="text-[11px] font-semibold text-zinc-300 text-center">Minimal Alb</p>
+                                </button>
+                                <button onclick="setCaptionStyle(this, 'none')" class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
+                                    <div class="h-8 flex items-center justify-center mb-1.5">
+                                        <i data-lucide="subtitles" class="w-4 h-4 text-zinc-500"></i>
+                                    </div>
+                                    <p class="text-[11px] font-semibold text-zinc-300 text-center">Fără subtitrări</p>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Format info -->
+                        <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#0d0d11] border border-borderCol">
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-11 rounded-md border-2 border-lime-electric bg-lime-electric/10 flex items-center justify-center">
+                                    <span class="text-[8px] font-bold text-lime-electric">9:16</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-white">Format Vertical (9:16)</p>
+                                    <p class="text-xs text-zinc-400">TikTok, Reels & YouTube Shorts</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold text-lime-electric bg-lime-electric/10 px-2 py-1 rounded-lg">Auto-crop</span>
+                        </div>
+
+                        <!-- Cost Summary -->
+                        <div class="pt-4 border-t border-borderCol flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-zinc-400">Cost estimat procesare:</p>
+                                <p class="font-display font-bold text-xl text-white flex items-center gap-1.5">
+                                    <i data-lucide="zap" class="w-4 h-4 text-lime-electric fill-lime-electric"></i>
+                                    <span id="estimated-cost">20</span> Credite
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs text-zinc-400">Vei primi aprox.</p>
+                                <p class="text-sm font-bold text-white"><span id="estimated-clips">4</span> clipuri virale</p>
+                            </div>
+                        </div>
+
+                        <!-- Main Generate CTA -->
+                        <button onclick="startGeneration()"
+                                class="w-full py-4 px-6 rounded-2xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-base shadow-lime-glow transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            Generează Clipuri (consumă credite)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 2: CLIPURILE MELE / REZULTATE ========== -->
+        <section id="tab-clips" class="tab-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Clipurile tale generate</h2>
+                    <p id="clips-subtitle" class="text-zinc-400 text-sm mt-1">
+                        Ordonate automat după scorul de viralitate calculat de AI.
+                    </p>
+                </div>
+                <button onclick="switchTab('create')" class="px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4 text-lime-electric"></i>
+                    Videoclip nou
+                </button>
+            </div>
+
+            <!-- Clips Grid (9:16 vertical cards) -->
+            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- ========== TAB 3: PREȚURI & CREDITE ========== -->
+        <section id="tab-pricing" class="tab-section hidden space-y-10">
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <span class="inline-block px-3 py-1 rounded-full bg-lime-electric/10 text-lime-electric text-xs font-bold border border-lime-electric/30">
+                    Fără abonamente ascunse • Plătești doar cât folosești
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Reîncarcă credite Clipora</h2>
+                <p class="text-zinc-400 text-sm sm:text-base">
+                    Creditele nu expiră niciodată. În versiunea finală, această pagină va fi conectată la Stripe pentru plăți securizate cu cardul.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- Starter -->
+                <div class="bg-surface border border-borderCol rounded-3xl p-7 flex flex-col">
+                    <h3 class="font-display font-bold text-xl text-white">Starter</h3>
+                    <p class="text-zinc-400 text-sm mt-1">Ideal pentru a testa platforma.</p>
+                    <div class="my-6 flex items-baseline gap-1">
+                        <span class="font-display font-extrabold text-4xl text-white">49</span>
+                        <span class="text-zinc-400 font-semibold">RON</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#0d0d11] border border-borderCol mb-6 flex items-center gap-2 text-lime-electric font-bold text-sm">
+                        <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 100 Credite (~5 videoclipuri)
+                    </div>
+                    <ul class="space-y-3 text-sm text-zinc-300 flex-1 mb-8">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Export HD 1080p fără watermark</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Subtitrări AI în limba română</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Scor de viralitate AI</li>
+                    </ul>
+                    <button onclick="buyCredits(100, 'Starter')" class="w-full py-3.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-bold text-sm transition-colors">
+                        Cumpără acum
+                    </button>
+                </div>
+
+                <!-- Creator (Popular) -->
+                <div class="bg-surface border-2 border-lime-electric rounded-3xl p-7 flex flex-col relative shadow-lime-soft transform md:-translate-y-2">
+                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-lime-electric text-black text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider shadow-lime-glow">
+                        Cel mai popular
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-white">Creator</h3>
+                    <p class="text-zinc-400 text-sm mt-1">Pentru TikTokeri, podcasturi & vloggeri.</p>
+                    <div class="my-6 flex items-baseline gap-1">
+                        <span class="font-display font-extrabold text-4xl text-white">129</span>
+                        <span class="text-zinc-400 font-semibold">RON</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-lime-electric/10 border border-lime-electric/30 mb-6 flex items-center gap-2 text-lime-electric font-bold text-sm">
+                        <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 350 Credite (~17 videoclipuri)
+                    </div>
+                    <ul class="space-y-3 text-sm text-zinc-200 flex-1 mb-8">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Export Full HD 1080p / 60fps</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Toate stilurile de subtitrări PRO</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Auto-descrieri & Hashtag-uri TikTok</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Procesare prioritară rapidă</li>
+                    </ul>
+                    <button onclick="buyCredits(350, 'Creator')" class="w-full py-3.5 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-sm shadow-lime-glow transition-all">
+                        Cumpără acum
+                    </button>
+                </div>
+
+                <!-- Pro Agency -->
+                <div class="bg-surface border border-borderCol rounded-3xl p-7 flex flex-col">
+                    <h3 class="font-display font-bold text-xl text-white">Pro Agency</h3>
+                    <p class="text-zinc-400 text-sm mt-1">Pentru agenții și editori cu volum mare.</p>
+                    <div class="my-6 flex items-baseline gap-1">
+                        <span class="font-display font-extrabold text-4xl text-white">299</span>
+                        <span class="text-zinc-400 font-semibold">RON</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#0d0d11] border border-borderCol mb-6 flex items-center gap-2 text-lime-electric font-bold text-sm">
+                        <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 1000 Credite (~50 videoclipuri)
+                    </div>
+                    <ul class="space-y-3 text-sm text-zinc-300 flex-1 mb-8">
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Export 4K & branding personalizat</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Suport dedicat prioritar</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Creditele nu expiră niciodată</li>
+                    </ul>
+                    <button onclick="buyCredits(1000, 'Pro Agency')" class="w-full py-3.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-bold text-sm transition-colors">
+                        Cumpără acum
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PROCESSING MODAL (AI SIMULATION) ==================== -->
+    <div id="processing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-surface border border-borderCol rounded-3xl max-w-md w-full p-8 text-center shadow-lime-soft space-y-6">
+            <div class="relative w-20 h-20 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-zinc-800"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-lime-electric border-t-transparent animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-8 h-8 text-lime-electric animate-pulse"></i>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <h3 class="font-display font-extrabold text-2xl text-white">AI-ul lucrează magia…</h3>
+                <p id="processing-step-text" class="text-lime-electric text-sm font-medium">Se încarcă videoclipul…</p>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="space-y-2">
+                <div class="w-full h-3 bg-[#0d0d11] rounded-full overflow-hidden border border-borderCol">
+                    <div id="processing-bar" class="h-full bg-lime-electric rounded-full transition-all duration-300 shadow-lime-glow" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs font-semibold text-zinc-400">
+                    <span>Progres</span>
+                    <span id="processing-percent" class="text-white">0%</span>
+                </div>
+            </div>
+
+            <!-- Step Checklist -->
+            <div class="text-left bg-[#0d0d11] rounded-2xl p-4 border border-borderCol space-y-2.5 text-xs">
+                <div id="step-1" class="flex items-center gap-2.5 text-white"><i data-lucide="loader-2" class="w-4 h-4 text-lime-electric animate-spin"></i> Analiză durată reală</div>
+                <div id="step-2" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Împărțire în segmente consecutive</div>
+                <div id="step-3" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Aplicare cadru vertical 9:16</div>
+                <div id="step-4" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Pregătire preview & export</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PREVIEW MODAL ==================== -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-surface border border-borderCol rounded-3xl max-w-3xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-2 shadow-2xl">
+            <!-- Left: Vertical 9:16 simulated player -->
+            <div id="modal-player-bg" class="relative aspect-[9/16] max-h-[75vh] mx-auto w-full bg-gradient-to-br from-emerald-950 via-zinc-900 to-black flex flex-col justify-between p-5">
+                <div class="flex justify-between items-center">
+                    <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-lime-electric text-xs font-extrabold flex items-center gap-1">
+                        <i data-lucide="flame" class="w-3.5 h-3.5 fill-lime-electric"></i> <span id="modal-score">96</span>/100
+                    </span>
+                    <span id="modal-duration" class="px-2 py-0.5 rounded-md bg-black/60 text-white text-xs font-mono">00:42</span>
+                </div>
+
+                <!-- Center simulated caption -->
+                <div class="text-center px-3 animate-caption-pop">
+                    <p id="modal-caption-preview" class="caption-hormozi text-2xl">
+                        ACEASTA ESTE <span>REGULA DE AUR</span> ÎN AFACERI
+                    </p>
+                </div>
+
+                <!-- Play bar simulation -->
+                <div class="space-y-2">
+                    <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
+                        <div class="w-2/3 h-full bg-lime-electric"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-white/80 text-xs">
+                        <span class="flex items-center gap-1"><i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i> Previzualizare Demo</span>
+                        <span>9:16 • 1080p</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Details & Actions -->
+            <div class="p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 id="modal-title" class="font-display font-bold text-xl text-white leading-snug">Titlu Clip</h3>
+                        <button onclick="closePreviewModal()" class="p-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-800 text-zinc-400 hover:text-white">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-[#0d0d11] border border-borderCol rounded-2xl p-4 space-y-2">
+                        <p class="text-xs font-semibold text-lime-electric uppercase tracking-wider">Transcriere AI</p>
+                        <p id="modal-transcript" class="text-sm text-zinc-300 leading-relaxed">
+                            „Oamenii nu cumpără produsul tău, cumpără versiunea lor mai bună după ce îl folosesc. De aceea…”
+                        </p>
+                    </div>
+
+                    <div class="bg-[#0d0d11] border border-borderCol rounded-2xl p-4 space-y-1.5">
+                        <p class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Descriere sugerată TikTok</p>
+                        <p id="modal-tiktok-desc" class="text-xs text-zinc-300">
+                            Adevărul dur despre afaceri 🔥 #podcastromania #business #viral #clipora
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 pt-4 border-t border-borderCol">
+                    <button onclick="downloadClip()" class="w-full py-3 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i> Descarcă MP4 (HD)
+                    </button>
+                    <button onclick="copyDescription()" class="w-full py-3 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Copiază Descrierea TikTok
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST CONTAINER ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // Application State
+        const state = {
+            credits: 150,
+            selectedVideoTitle: 'Podcast despre Afaceri & Marketing',
+            selectedVideoMinutes: 12,
+            videoUrl: null,
+            videoDurationSec: 0,
+            isRealVideo: false,
+            minSegSec: 30,
+            maxSegSec: 60,
+            cost: 20,
+            estimatedClips: 4,
+            captionStyle: 'tiktok',
+            clips: [
+                {
+                    id: 1,
+                    title: 'Regula de aur pe care o ignoră 90% din antreprenori',
+                    startTime: 0,
+                    endTime: 42,
+                    duration: '00:42',
+                    score: 96,
+                    bg: 'from-emerald-950 via-zinc-900 to-black',
+                    hook: 'ACEASTA ESTE REGULA DE AUR',
+                    transcript: '„Majoritatea antreprenorilor pierd timp pe detalii invizibile. Regula de aur este simplă: rezolvă o problemă dureroasă, apoi vinde soluția cât mai clar.”',
+                    desc: 'Regula de aur în afaceri pe care nimeni nu ți-o spune la început! 🔥 #afaceri #antreprenoriat #podcastromania #tiktokromania'
+                },
+                {
+                    id: 2,
+                    title: 'Cum să câștigi primii 1000 de urmăritori pe TikTok',
+                    startTime: 42,
+                    endTime: 96,
+                    duration: '00:54',
+                    score: 92,
+                    bg: 'from-lime-950 via-zinc-900 to-black',
+                    hook: 'PRIMII 1000 DE URMĂRITORI',
+                    transcript: '„Primele 3 secunde decid dacă clipul tău moare sau explodează. Începe direct cu concluzia, elimină intro-urile lungi și pune subtitrări mari.”',
+                    desc: 'Vrei să crești pe TikTok în 2026? Urmează acest truc simplu 🚀 #creșteretiktok #socialmedia #creatori #clipora'
+                }
+            ]
+        };
+
+        let activeModalDesc = '';
+
+        // Format seconds to MM:SS
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        // Initialize Lucide icons & render initial clips
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderClips();
+        });
+
+        // Navigation / Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const activeTab = document.getElementById('tab-' + tabId);
+            if (activeTab) activeTab.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-lime-electric text-black';
+                } else {
+                    btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover';
+                }
+            });
+
+            // Mobile nav styling
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-lime-electric';
+                } else {
+                    btn.className = 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-zinc-400';
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // REAL File Select using URL.createObjectURL
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (state.videoUrl) {
+                URL.revokeObjectURL(state.videoUrl);
+            }
+
+            const url = URL.createObjectURL(file);
+            state.videoUrl = url;
+            state.isRealVideo = true;
+            state.selectedVideoTitle = file.name;
+
+            const tempVideo = document.createElement('video');
+            tempVideo.preload = 'metadata';
+            tempVideo.src = url;
+            tempVideo.onloadedmetadata = function () {
+                const dur = Math.floor(tempVideo.duration || 0);
+                state.videoDurationSec = dur;
+                state.selectedVideoMinutes = Math.max(1, Math.ceil(dur / 60));
+                recalcEstimate();
+
+                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${file.name}</span>`;
+                document.getElementById('dropzone-subtitle').textContent = `Durată reală: ${formatTime(dur)} • ${sizeMb} MB • Gata pentru tăiere reală`;
+                document.getElementById('selected-source-badge').classList.remove('hidden');
+                showToast(`Video încărcat (${formatTime(dur)})! Alege durata segmentelor.`, 'success');
+            };
+            tempVideo.onerror = function () {
+                showToast('Nu am putut citi durata videoclipului. Încearcă un fișier MP4/WebM.', 'error');
+            };
+        }
+
+        function recalcEstimate() {
+            const targetLen = state.maxSegSec;
+            const totalDur = state.isRealVideo && state.videoDurationSec > 0
+                ? state.videoDurationSec
+                : state.selectedVideoMinutes * 60;
+            const count = Math.max(1, Math.ceil(totalDur / targetLen));
+            state.estimatedClips = count;
+            state.cost = Math.max(5, Math.min(80, count * 5));
+            document.getElementById('estimated-clips').textContent = count;
+            document.getElementById('estimated-cost').textContent = state.cost;
+        }
+
+        // YouTube URL Simulation
+        function handleYoutubePaste() {
+            const url = document.getElementById('yt-url-input').value.trim();
+            if (!url) {
+                showToast('Te rugăm să lipești un link de YouTube valid.', 'error');
+                return;
+            }
+            state.selectedVideoTitle = 'Video YouTube Importat';
+            state.cost = 30;
+            document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">Video YouTube preluat cu succes</span>`;
+            document.getElementById('dropzone-subtitle').textContent = url.length > 50 ? url.substring(0, 50) + '…' : url;
+            document.getElementById('selected-source-badge').classList.remove('hidden');
+            document.getElementById('estimated-cost').textContent = state.cost;
+            showToast('Link YouTube preluat! Poți începe generarea.', 'success');
+        }
+
+        // Demo Video Selector
+        function selectDemoVideo(title, minutes) {
+            state.isRealVideo = false;
+            state.videoUrl = null;
+            state.selectedVideoTitle = title;
+            state.selectedVideoMinutes = minutes;
+            state.videoDurationSec = minutes * 60;
+            recalcEstimate();
+            document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${title}</span>`;
+            document.getElementById('dropzone-subtitle').textContent = `Video demo (${minutes} min) • Mod Demo activ`;
+            document.getElementById('selected-source-badge').classList.remove('hidden');
+            showToast(`Ai selectat demo: ${title}`, 'info');
+        }
+
+        // Duration Selector
+        function setDurationOption(btn, minSec, maxSec) {
+            document.querySelectorAll('.dur-btn').forEach(b => {
+                b.className = 'dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all';
+            });
+            btn.className = 'dur-btn active py-2.5 px-2 rounded-xl text-xs font-semibold border border-lime-electric bg-lime-electric/10 text-lime-electric transition-all';
+            state.minSegSec = minSec;
+            state.maxSegSec = maxSec;
+            recalcEstimate();
+        }
+
+        // Caption Style Selector
+        function setCaptionStyle(btn, style) {
+            state.captionStyle = style;
+            document.querySelectorAll('.cap-btn').forEach(b => {
+                b.className = 'cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all';
+            });
+            btn.className = 'cap-btn active p-3 rounded-xl border border-lime-electric bg-lime-electric/10 text-left transition-all';
+            renderClips();
+        }
+
+        // Helper for caption class
+        function getCaptionHtml(text) {
+            if (state.captionStyle === 'none') return '';
+            const clean = text.replace(/<[^>]*>/g, '');
+            if (state.captionStyle === 'minimal') {
+                return `<span class="caption-minimal text-xs inline-block">${clean}</span>`;
+            }
+            if (state.captionStyle === 'tiktok') {
+                return `<span class="caption-tiktok text-xs inline-block">${clean}</span>`;
+            }
+            return `<p class="caption-hormozi text-lg sm:text-xl leading-tight">${clean}</p>`;
+        }
+
+        // Build REAL segments from uploaded video or demo
+        function buildSegments() {
+            const totalDur = state.isRealVideo && state.videoDurationSec > 0
+                ? state.videoDurationSec
+                : Math.min(state.maxSegSec * 4, state.selectedVideoMinutes * 60);
+            const segLen = state.maxSegSec;
+            const bgs = [
+                'from-emerald-950 via-zinc-900 to-black',
+                'from-lime-950 via-zinc-900 to-black',
+                'from-teal-950 via-zinc-900 to-black',
+                'from-zinc-800 via-zinc-900 to-black'
+            ];
+            const clips = [];
+            let idx = 1;
+            for (let start = 0; start < totalDur; start += segLen) {
+                const end = Math.min(totalDur, start + segLen);
+                if (end - start < 2 && clips.length > 0) break;
+                clips.push({
+                    id: idx,
+                    title: `Clip #${idx} (${formatTime(start)} - ${formatTime(end)})`,
+                    startTime: start,
+                    endTime: end,
+                    duration: formatTime(end - start),
+                    score: Math.max(75, 97 - idx * 3),
+                    bg: bgs[(idx - 1) % bgs.length],
+                    hook: `SEGMENT #${idx} • ${formatTime(start)}–${formatTime(end)}`,
+                    transcript: `Segment real extras din „${state.selectedVideoTitle}” între ${formatTime(start)} și ${formatTime(end)}.`,
+                    desc: `${state.selectedVideoTitle} — partea ${idx} 🔥 #clipora #tiktokromania #reels`
+                });
+                idx++;
+                if (clips.length >= 24) break;
+            }
+            state.clips = clips;
+        }
+
+        // Render Clips Grid with REAL <video> segments
+        function renderClips() {
+            const grid = document.getElementById('clips-grid');
+            document.getElementById('clips-badge').textContent = state.clips.length;
+            grid.innerHTML = state.clips.map(clip => `
+                <div class="bg-surface border border-borderCol hover:border-lime-electric/60 rounded-3xl overflow-hidden flex flex-col transition-all group">
+                    <!-- 9:16 Vertical Preview Area -->
+                    <div class="relative aspect-[9/16] bg-gradient-to-br ${clip.bg} overflow-hidden">
+                        ${state.isRealVideo && state.videoUrl ? `
+                            <video id="vid-${clip.id}" src="${state.videoUrl}" class="video-916" playsinline preload="metadata"
+                                   onloadedmetadata="this.currentTime = ${clip.startTime}"
+                                   ontimeupdate="enforceSegmentBounds(this, ${clip.startTime}, ${clip.endTime})"></video>
+                        ` : ''}
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-10 pointer-events-none">
+                            <span class="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur text-lime-electric text-[11px] font-extrabold flex items-center gap-1">
+                                <i data-lucide="flame" class="w-3 h-3 fill-lime-electric"></i> ${clip.score}/100
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-mono">${formatTime(clip.startTime)} - ${formatTime(clip.endTime)}</span>
+                        </div>
+
+                        <!-- Caption Preview -->
+                        <div id="cap-overlay-${clip.id}" class="absolute bottom-14 left-2 right-2 text-center z-10 pointer-events-none">
+                            ${getCaptionHtml(clip.hook)}
+                        </div>
+
+                        <!-- Export progress bar (hidden until recording) -->
+                        <div id="exp-bar-wrap-${clip.id}" class="hidden absolute bottom-2 left-3 right-3 z-20 bg-black/80 rounded-lg p-1.5">
+                            <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                                <div id="exp-bar-${clip.id}" class="h-full bg-lime-electric transition-all" style="width:0%"></div>
+                            </div>
+                            <p class="text-[10px] text-lime-electric font-bold text-center mt-1">Se înregistrează WebM…</p>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-4 flex flex-col flex-1 justify-between gap-3">
+                        <div class="space-y-2">
+                            <h3 class="font-display font-bold text-sm text-white leading-snug line-clamp-1">${clip.title}</h3>
+                            <input type="text" value="${clip.hook.replace(/<[^>]*>/g, '')}"
+                                   oninput="updateClipCaption(${clip.id}, this.value)"
+                                   placeholder="Editează subtitrarea..."
+                                   class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleSegmentPlay(${clip.id}, ${clip.startTime}, ${clip.endTime})"
+                                    class="flex-1 py-2 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black text-xs font-extrabold flex items-center justify-center gap-1 transition-colors">
+                                <i data-lucide="play" class="w-3.5 h-3.5 fill-black"></i> Play/Pauză
+                            </button>
+                            <button onclick="exportSegmentWebM(${clip.id}, ${clip.startTime}, ${clip.endTime})"
+                                    title="Încearcă înregistrarea clipului (WebM)"
+                                    class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric text-zinc-200 hover:text-lime-electric text-xs font-semibold flex items-center gap-1 transition-colors">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> WebM
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function enforceSegmentBounds(videoEl, start, end) {
+            if (videoEl.currentTime >= end) {
+                videoEl.pause();
+                videoEl.currentTime = start;
+            }
+        }
+
+        function updateClipCaption(id, text) {
+            const clip = state.clips.find(c => c.id === id);
+            if (!clip) return;
+            clip.hook = text;
+            const el = document.getElementById('cap-overlay-' + id);
+            if (el) el.innerHTML = getCaptionHtml(text);
+        }
+
+        function toggleSegmentPlay(id, start, end) {
+            if (!state.isRealVideo) {
+                openPreviewModal(id);
+                return;
+            }
+            const vid = document.getElementById('vid-' + id);
+            if (!vid) return;
+            if (vid.paused) {
+                if (vid.currentTime < start || vid.currentTime >= end - 0.3) {
+                    vid.currentTime = start;
+                }
+                vid.play();
+            } else {
+                vid.pause();
+            }
+        }
+
+        // Export real WebM segment directly in browser using MediaRecorder + captureStream
+        function exportSegmentWebM(id, start, end) {
+            if (!state.isRealVideo || !state.videoUrl) {
+                showToast('Încarcă un video real pentru a exporta segmentul WebM.', 'info');
+                return;
+            }
+            const vid = document.getElementById('vid-' + id);
+            if (!vid || typeof vid.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+                showToast('Browserul tău nu suportă înregistrarea directă (captureStream). Folosește Chrome/Edge.', 'error');
+                return;
+            }
+
+            const wrap = document.getElementById('exp-bar-wrap-' + id);
+            const bar = document.getElementById('exp-bar-' + id);
+            wrap.classList.remove('hidden');
+            bar.style.width = '5%';
+
+            const chunks = [];
+            const stream = vid.captureStream();
+            const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+
+            recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                wrap.classList.add('hidden');
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = `clipora-segment-${id}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast(`Clip #${id} exportat cu succes ca WebM!`, 'success');
+            };
+
+            vid.currentTime = start;
+            vid.muted = false;
+            vid.play();
+            recorder.start();
+
+            const totalMs = Math.max(1000, (end - start) * 1000);
+            const startedAt = Date.now();
+            const timer = setInterval(() => {
+                const elapsed = Date.now() - startedAt;
+                const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+                bar.style.width = pct + '%';
+                if (vid.currentTime >= end || elapsed >= totalMs + 300) {
+                    clearInterval(timer);
+                    vid.pause();
+                    if (recorder.state === 'recording') recorder.stop();
+                }
+            }, 250);
+        }
+
+        // Start AI Generation Simulation & REAL splitting
+        function startGeneration() {
+            if (state.credits < state.cost) {
+                showToast(`Nu ai suficiente credite! Ai nevoie de ${state.cost} credite.`, 'error');
+                switchTab('pricing');
+                return;
+            }
+
+            const modal = document.getElementById('processing-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const bar = document.getElementById('processing-bar');
+            const percent = document.getElementById('processing-percent');
+            const stepText = document.getElementById('processing-step-text');
+
+            const steps = [
+                { p: 20, text: 'Analiză durată reală…', id: 'step-1' },
+                { p: 50, text: 'Împărțire în segmente consecutive…', id: 'step-2' },
+                { p: 80, text: 'Aplicare cadru vertical 9:16…', id: 'step-3' },
+                { p: 96, text: 'Pregătire preview & export…', id: 'step-4' },
+                { p: 100, text: 'Gata! Clipurile sunt pregătite.', id: 'done' }
+            ];
+
+            let current = 0;
+            bar.style.width = '0%';
+            percent.textContent = '0%';
+
+            const interval = setInterval(() => {
+                if (current >= steps.length) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                        state.credits -= state.cost;
+                        document.getElementById('credit-count').textContent = state.credits;
+                        buildSegments();
+                        renderClips();
+                        document.getElementById('clips-subtitle').textContent = `Generate din: „${state.selectedVideoTitle}” • ${state.clips.length} segmente verticale 9:16.`;
+                        showToast(`Succes! ${state.clips.length} clipuri create (-${state.cost} credite).`, 'success');
+                        switchTab('clips');
+                    }, 400);
+                    return;
+                }
+
+                const s = steps[current];
+                bar.style.width = s.p + '%';
+                percent.textContent = s.p + '%';
+                stepText.textContent = s.text;
+
+                if (s.id !== 'done') {
+                    const stepEl = document.getElementById(s.id);
+                    if (stepEl) {
+                        stepEl.className = 'flex items-center gap-2.5 text-white font-semibold';
+                        stepEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-lime-electric"></i> ${stepEl.textContent.trim()}`;
+                        lucide.createIcons();
+                    }
+                }
+                current++;
+            }, 600);
+        }
+
+        // Open Preview Modal
+        function openPreviewModal(id) {
+            const clip = state.clips.find(c => c.id === id);
+            if (!clip) return;
+            document.getElementById('modal-title').textContent = clip.title;
+            document.getElementById('modal-score').textContent = clip.score;
+            document.getElementById('modal-duration').textContent = clip.duration;
+            document.getElementById('modal-transcript').textContent = clip.transcript;
+            document.getElementById('modal-tiktok-desc').textContent = clip.desc;
+            document.getElementById('modal-caption-preview').innerHTML = getCaptionHtml(clip.hook);
+            document.getElementById('modal-player-bg').className = `relative aspect-[9/16] max-h-[75vh] mx-auto w-full bg-gradient-to-br ${clip.bg} flex flex-col justify-between p-5`;
+            activeModalDesc = clip.desc;
+
+            const modal = document.getElementById('preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadClip() {
+            showToast('Simulare: Clipul MP4 (1080p) a fost descărcat!', 'success');
+        }
+
+        function copyDescription() {
+            const temp = document.createElement('textarea');
+            temp.value = activeModalDesc;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Descrierea TikTok a fost copiată!', 'success');
+        }
+
+        // Buy Credits Simulation
+        function buyCredits(amount, planName) {
+            state.credits += amount;
+            document.getElementById('credit-count').textContent = state.credits;
+            showToast(`Plată simulată reușită! +${amount} credite adăugate (${planName}).`, 'success');
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'border-lime-electric/60 bg-surface text-white'
+                : type === 'error'
+                ? 'border-red-500/60 bg-surface text-red-200'
+                : 'border-borderCol bg-surface text-white';
+            const icon = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+            const iconColor = type === 'success' ? 'text-lime-electric' : type === 'error' ? 'text-red-400' : 'text-sky-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 p-4 rounded-2xl border shadow-xl text-sm font-medium transform transition-all duration-300 translate-y-4 opacity-0 ${colors}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5 shrink-0 ${iconColor}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
