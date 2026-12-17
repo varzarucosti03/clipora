@@ -153,7 +153,7 @@
                         <i data-lucide="zap" class="w-3.5 h-3.5 text-lime-electric fill-lime-electric"></i>
                     </div>
                     <div class="flex items-baseline gap-1">
-                        <span id="credit-count" class="font-display font-bold text-white text-sm sm:text-base">150</span>
+                        <span id="credit-count" class="font-display font-bold text-white text-sm sm:text-base">0</span>
                         <span class="text-xs text-zinc-400 hidden sm:inline">Credite</span>
                     </div>
                     <span class="ml-1 text-lime-electric text-xs font-bold bg-lime-electric/10 px-1.5 py-0.5 rounded-lg group-hover:bg-lime-electric group-hover:text-black transition-colors">+</span>
@@ -255,7 +255,7 @@
                                     </div>
                                     <div class="min-w-0">
                                         <p class="text-sm font-semibold text-white truncate">Podcast Afaceri</p>
-                                        <p class="text-xs text-zinc-400">12 min • 20 credite</p>
+                                        <p class="text-xs text-zinc-400">12 min • 1 credit / clip</p>
                                     </div>
                                 </button>
                                 <button onclick="selectDemoVideo('Interviu AI & Viitorul Tehnologiei', 45)"
@@ -265,126 +265,55 @@
                                     </div>
                                     <div class="min-w-0">
                                         <p class="text-sm font-semibold text-white truncate">Interviu Tech & AI</p>
-                                        <p class="text-xs text-zinc-400">45 min • 45 credite</p>
+                                        <p class="text-xs text-zinc-400">45 min • 1 credit / clip</p>
                                     </div>
                                 </button>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Right: Settings & Generate (5 cols) -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-surface border border-borderCol rounded-3xl p-6 space-y-6">
-                        <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-lg bg-lime-electric text-black text-xs font-extrabold flex items-center justify-center">2</span>
-                            Configurează clipurile
-                        </h2>
-
-                        <div class="space-y-2.5">
-                            <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Durata clipurilor generate</label>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button onclick="setDurationOption(this, 15, 30)" class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
-                                    15 – 30 secunde
-                                </button>
-                                <button onclick="setDurationOption(this, 30, 60)" class="dur-btn active py-2.5 px-2 rounded-xl text-xs font-semibold border border-lime-electric bg-lime-electric/10 text-lime-electric transition-all">
-                                    30 – 60 sec (Recomandat)
-                                </button>
-                                <button onclick="setDurationOption(this, 60, 90)" class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
-                                    60 – 90 secunde
-                                </button>
-                                <button onclick="setDurationOption(this, 120, 180)" class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
-                                    2 – 3 minute
+                        <!-- Prompt / Context al videoclipului (opțional) -->
+                        <div class="mt-6 pt-5 border-t border-borderCol space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="video-prompt-input" class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                                <i data-lucide="message-square-text" class="w-3.5 h-3.5 text-lime-electric"></i>
+                                Prompt / Context al videoclipului (opțional)
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] text-zinc-500">Ajută la subtitrări & descrieri</span>
+                                <button type="button" onclick="generateAiCaptionsFromPrompt()"
+                                        class="px-2.5 py-1 rounded-lg bg-lime-electric/15 hover:bg-lime-electric text-lime-electric hover:text-black border border-lime-electric/40 text-[10px] font-extrabold transition-colors flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3 h-3"></i> Generează cu AI
                                 </button>
                             </div>
                         </div>
-
-                        <div class="space-y-2.5">
-                            <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Stil subtitrări AI</label>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <button onclick="setCaptionStyle(this, 'tiktok')" class="cap-btn active p-3 rounded-xl border border-lime-electric bg-lime-electric/10 text-left transition-all">
-                                    <div class="h-8 flex items-center justify-center mb-1.5">
-                                        <span class="caption-tiktok text-[10px]">TIKTOK LIME</span>
-                                    </div>
-                                    <p class="text-[11px] font-semibold text-white text-center">TikTok Lime Bold</p>
-                                </button>
-                                <button onclick="setCaptionStyle(this, 'hormozi')" class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
-                                    <div class="h-8 flex items-center justify-center mb-1.5">
-                                        <span class="caption-hormozi text-xs">HORMOZI</span>
-                                    </div>
-                                    <p class="text-[11px] font-semibold text-zinc-300 text-center">Hormozi Galben</p>
-                                </button>
-                                <button onclick="setCaptionStyle(this, 'minimal')" class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
-                                    <div class="h-8 flex items-center justify-center mb-1.5">
-                                        <span class="caption-minimal text-[10px]">Minimal Alb</span>
-                                    </div>
-                                    <p class="text-[11px] font-semibold text-zinc-300 text-center">Minimal Alb</p>
-                                </button>
-                                <button onclick="setCaptionStyle(this, 'none')" class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
-                                    <div class="h-8 flex items-center justify-center mb-1.5">
-                                        <i data-lucide="subtitles" class="w-4 h-4 text-zinc-500"></i>
-                                    </div>
-                                    <p class="text-[11px] font-semibold text-zinc-300 text-center">Fără subtitrări</p>
-                                </button>
-                            </div>
+                        <textarea id="video-prompt-input" rows="2"
+                                  oninput="handleVideoPromptChange(event)"
+                                  placeholder="Ex: Două concurente intră într-un bunker pentru 15.600€ — scoate momentele tensionate, glumele și deciziile cheie..."
+                                  class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition-colors resize-none"></textarea>
                         </div>
 
-                        <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#0d0d11] border border-borderCol">
-                            <div class="flex items-center gap-3">
-                                <div class="w-7 h-11 rounded-md border-2 border-lime-electric bg-lime-electric/10 flex items-center justify-center">
-                                    <span class="text-[8px] font-bold text-lime-electric">9:16</span>
+                        <div class="mt-6 pt-5 border-t border-borderCol flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex flex-wrap items-center gap-4 text-xs">
+                                <div class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-borderCol">
+                                    <span class="text-zinc-400">Segmente estimate:</span>
+                                    <span id="estimated-clips" class="ml-1 font-display font-bold text-white">4</span>
                                 </div>
-                                <div>
-                                    <p class="text-sm font-semibold text-white">Format Vertical (9:16)</p>
-                                    <p class="text-xs text-zinc-400">TikTok, Reels & YouTube Shorts</p>
+                                <div class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-borderCol">
+                                    <span class="text-zinc-400">Credite la descărcare (max):</span>
+                                    <span id="estimated-cost" class="ml-1 font-display font-bold text-lime-electric">4</span>
                                 </div>
                             </div>
-                            <span class="text-[11px] font-bold text-lime-electric bg-lime-electric/10 px-2 py-1 rounded-lg">Auto-crop</span>
-                        </div>
-
-                        <div class="pt-4 border-t border-borderCol flex items-center justify-between">
-                            <div>
-                                <p class="text-xs text-zinc-400">Cost estimat procesare:</p>
-                                <p class="font-display font-bold text-xl text-white flex items-center gap-1.5">
-                                    <i data-lucide="zap" class="w-4 h-4 text-lime-electric fill-lime-electric"></i>
-                                    <span id="estimated-cost">20</span> Credite
-                                </p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-xs text-zinc-400">Vei primi aprox.</p>
-                                <p class="text-sm font-bold text-white"><span id="estimated-clips">4</span> clipuri virale</p>
-                            </div>
-                        </div>
-
-                        <!-- Opțional: Backend AI / Selecție Momente -->
-                        <div class="p-3.5 rounded-2xl bg-[#0d0d11] border border-borderCol space-y-2.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-white cursor-pointer">
-                                    <input id="ai-backend-toggle" type="checkbox" onchange="toggleAiBackendConfig()" class="accent-[#b4ff39] rounded">
-                                    <span>Server AI extern (opțional — FFmpeg + Whisper)</span>
-                                </label>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric">Opțional</span>
-                            </div>
-                            <p class="text-[11px] text-zinc-400">
-                                Nu este necesar pentru testul de acum. Poți folosi direct butonul de selecție momente sau „Generează Clipuri”.
-                            </p>
-                            <div id="ai-backend-panel" class="hidden pt-1 space-y-2">
-                                <input id="ai-backend-url" type="url" placeholder="https://api.clipora-server.ro/v1/process"
-                                       class="w-full bg-surface border border-borderCol focus:border-lime-electric rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none">
-                            </div>
-                            <div class="flex items-center justify-between gap-2 pt-1">
-                                <span class="text-[11px] text-zinc-300">Substrage cele mai bune momente</span>
-                                <button type="button" onclick="detectViralMomentsAI()" class="px-3 py-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-[11px] font-bold text-lime-electric transition-colors">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="detectViralMomentsAI()"
+                                        class="px-4 py-2.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-xs font-bold text-white transition-colors">
                                     Selectează momente cheie
                                 </button>
+                                <button type="button" onclick="startGeneration()"
+                                        class="px-4 py-2.5 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-xs shadow-lime-glow transition-all">
+                                    Generează Mini-Clipuri
+                                </button>
                             </div>
                         </div>
-
-                        <button onclick="startGeneration()"
-                                class="w-full py-4 px-6 rounded-2xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-base shadow-lime-glow transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
-                            <i data-lucide="sparkles" class="w-5 h-5"></i>
-                            Generează Mini-Clipuri AI (consumă credite)
-                        </button>
                     </div>
                 </div>
             </div>
@@ -396,7 +325,7 @@
                 <div>
                     <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Mini-clipurile tale generate</h2>
                     <p id="clips-subtitle" class="text-zinc-400 text-sm mt-1">
-                        Secvențe extrase din momentele cheie, cu subtitrare afișată pe clip, interval Start/End și export WebM.
+                        1 credit = 1 clip descărcat WebM. Redarea și editarea subtitrărilor sunt gratuite; creditul se consumă la descărcarea clipului.
                     </p>
                 </div>
                 <button onclick="switchTab('create')" class="px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors">
@@ -412,76 +341,85 @@
         <section id="tab-pricing" class="tab-section hidden space-y-10">
             <div class="text-center max-w-2xl mx-auto space-y-3">
                 <span class="inline-block px-3 py-1 rounded-full bg-lime-electric/10 text-lime-electric text-xs font-bold border border-lime-electric/30">
-                    Fără abonamente ascunse • Plătești doar cât folosești
+                    1 Credit = 1 Clip Descărcat • Maxim 4 Credite Gratuite la Cont Nou
                 </span>
-                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Reîncarcă credite Clipora</h2>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Alege pachetul sau abonamentul de credite</h2>
                 <p class="text-zinc-400 text-sm sm:text-base">
-                    Creditele se sincronizează cu contul tău și pot fi conectate ulterior la Stripe Checkout.
+                    Creditele gratuite (maxim 4) se acordă doar la crearea contului pe Clipora. La pachete, prețul scade de la 1,50 lei/clip la 1,00 leu/clip și 0,95 lei/clip.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
                 <div class="bg-surface border border-borderCol rounded-3xl p-7 flex flex-col">
-                    <h3 class="font-display font-bold text-xl text-white">Starter</h3>
-                    <p class="text-zinc-400 text-sm mt-1">Ideal pentru a testa platforma.</p>
+                    <h3 class="font-display font-bold text-xl text-white">Pachet Start</h3>
+                    <p class="text-zinc-400 text-sm mt-1">Ideal pentru test și câteva clipuri rapide.</p>
                     <div class="my-6 flex items-baseline gap-1">
-                        <span class="font-display font-extrabold text-4xl text-white">49</span>
+                        <span class="font-display font-extrabold text-4xl text-white">90</span>
                         <span class="text-zinc-400 font-semibold">RON</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-[#0d0d11] border border-borderCol mb-6 flex items-center gap-2 text-lime-electric font-bold text-sm">
-                        <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 100 Credite (~5 videoclipuri)
+                    <div class="p-3 rounded-xl bg-[#0d0d11] border border-borderCol mb-6 flex items-center justify-between text-sm">
+                        <span class="flex items-center gap-2 text-lime-electric font-bold">
+                            <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 60 Credite (60 clipuri)
+                        </span>
+                        <span class="text-xs text-zinc-400 font-semibold">1,50 lei / clip</span>
                     </div>
                     <ul class="space-y-3 text-sm text-zinc-300 flex-1 mb-8">
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Export HD 1080p fără watermark</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Subtitrări AI în limba română</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Scor de viralitate AI</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> 1 credit = 1 clip descărcat WebM</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Editare subtitrări și interval Start/End</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Fără obligație lunară</li>
                     </ul>
-                    <button onclick="buyCredits(100, 'Starter')" class="w-full py-3.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-bold text-sm transition-colors">
-                        Plătește cu cardul (Starter)
+                    <button onclick="buyCredits(60, 'Pachet Start')" class="w-full py-3.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-bold text-sm transition-colors">
+                        Cumpără 60 Credite (90 RON)
                     </button>
                 </div>
 
                 <div class="bg-surface border-2 border-lime-electric rounded-3xl p-7 flex flex-col relative shadow-lime-soft transform md:-translate-y-2">
                     <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-lime-electric text-black text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider shadow-lime-glow">
-                        Cel mai popular
+                        Abonament Lunar • Popular
                     </div>
-                    <h3 class="font-display font-bold text-xl text-white">Creator</h3>
-                    <p class="text-zinc-400 text-sm mt-1">Pentru TikTokeri, podcasturi & vloggeri.</p>
+                    <h3 class="font-display font-bold text-xl text-white">Creator Lunar</h3>
+                    <p class="text-zinc-400 text-sm mt-1">Abonament lunar pentru creatori constanți.</p>
                     <div class="my-6 flex items-baseline gap-1">
-                        <span class="font-display font-extrabold text-4xl text-white">129</span>
-                        <span class="text-zinc-400 font-semibold">RON</span>
+                        <span class="font-display font-extrabold text-4xl text-white">180</span>
+                        <span class="text-zinc-400 font-semibold">RON / lună</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-lime-electric/10 border border-lime-electric/30 mb-6 flex items-center gap-2 text-lime-electric font-bold text-sm">
-                        <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 350 Credite (~17 videoclipuri)
+                    <div class="p-3 rounded-xl bg-lime-electric/10 border border-lime-electric/30 mb-6 flex items-center justify-between text-sm">
+                        <span class="flex items-center gap-2 text-lime-electric font-bold">
+                            <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 180 Credite (180 clipuri)
+                        </span>
+                        <span class="text-xs text-lime-electric font-extrabold">1,00 leu / clip</span>
                     </div>
                     <ul class="space-y-3 text-sm text-zinc-200 flex-1 mb-8">
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Export Full HD 1080p / 60fps</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Toate stilurile de subtitrări PRO</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Auto-descrieri & Hashtag-uri TikTok</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Procesare prioritară rapidă</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Economisești 0,50 lei/clip față de Start</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Toate stilurile de subtitrări (TikTok, Hormozi, Minimal)</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Copiere rapidă descrieri & hashtag-uri</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Volum lunar constant de 180 clipuri</li>
                     </ul>
-                    <button onclick="buyCredits(350, 'Creator')" class="w-full py-3.5 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-sm shadow-lime-glow transition-all">
-                        Plătește cu cardul (Creator)
+                    <button onclick="buyCredits(180, 'Creator Lunar')" class="w-full py-3.5 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-sm shadow-lime-glow transition-all">
+                        Activează Abonamentul Lunar (180 RON)
                     </button>
                 </div>
 
                 <div class="bg-surface border border-borderCol rounded-3xl p-7 flex flex-col">
-                    <h3 class="font-display font-bold text-xl text-white">Pro Agency</h3>
-                    <p class="text-zinc-400 text-sm mt-1">Pentru agenții și editori cu volum mare.</p>
+                    <h3 class="font-display font-bold text-xl text-white">Studio Volum</h3>
+                    <p class="text-zinc-400 text-sm mt-1">Foarte puțin mai ieftin pe clip decât Creator Lunar.</p>
                     <div class="my-6 flex items-baseline gap-1">
-                        <span class="font-display font-extrabold text-4xl text-white">299</span>
+                        <span class="font-display font-extrabold text-4xl text-white">380</span>
                         <span class="text-zinc-400 font-semibold">RON</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-[#0d0d11] border border-borderCol mb-6 flex items-center gap-2 text-lime-electric font-bold text-sm">
-                        <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 1000 Credite (~50 videoclipuri)
+                    <div class="p-3 rounded-xl bg-[#0d0d11] border border-borderCol mb-6 flex items-center justify-between text-sm">
+                        <span class="flex items-center gap-2 text-lime-electric font-bold">
+                            <i data-lucide="zap" class="w-4 h-4 fill-lime-electric"></i> 400 Credite (400 clipuri)
+                        </span>
+                        <span class="text-xs text-lime-electric font-bold">0,95 lei / clip</span>
                     </div>
                     <ul class="space-y-3 text-sm text-zinc-300 flex-1 mb-8">
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Export 4K & branding personalizat</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Suport dedicat prioritar</li>
-                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Creditele nu expiră niciodată</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> 400 clipuri gata de descărcat (1 credit = 1 clip)</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Cu 0,05 lei/clip mai ieftin ca Creator Lunar (0,95 vs 1,00)</li>
+                        <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric"></i> Ideal pentru batch-uri mari de videoclipuri</li>
                     </ul>
-                    <button onclick="buyCredits(1000, 'Pro Agency')" class="w-full py-3.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-bold text-sm transition-colors">
-                        Plătește cu cardul (Pro Agency)
+                    <button onclick="buyCredits(400, 'Studio Volum')" class="w-full py-3.5 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-white font-bold text-sm transition-colors">
+                        Cumpără 400 Credite (380 RON)
                     </button>
                 </div>
             </div>
@@ -490,13 +428,14 @@
                 <div class="space-y-0.5">
                     <p class="text-xs font-bold text-white flex items-center gap-1.5">
                         <i data-lucide="credit-card" class="w-4 h-4 text-lime-electric"></i>
-                        Link Stripe Checkout (opțional)
+                        Pasul 3 — Link Stripe Checkout pentru plăți reale cu cardul
                     </p>
-                    <p class="text-[11px] text-zinc-400">
-                        Când ai un link real Stripe Checkout, îl poți lipi aici; fără link, adăugarea creditelor se simulează direct.
+                    <p id="stripe-status-text" class="text-[11px] text-zinc-400">
+                        Lipește linkul tău de Stripe Payment Link / Checkout; fără link, pachetele adaugă credite în modul de testare.
                     </p>
                 </div>
-                <input id="stripe-checkout-url" type="url" placeholder="https://checkout.stripe.com/c/pay/..."
+                <input id="stripe-checkout-url" type="url" placeholder="https://buy.stripe.com/..."
+                       onchange="saveExternalEndpoints()"
                        class="w-full sm:w-80 bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none">
             </div>
         </section>
@@ -556,7 +495,7 @@
                 <div class="p-4 rounded-2xl bg-[#0d0d11] border border-borderCol space-y-1.5">
                     <p class="text-xs text-zinc-400">Autentificat ca:</p>
                     <p id="auth-user-email" class="text-sm font-bold text-lime-electric break-all"></p>
-                    <p class="text-xs text-zinc-400 pt-1">Credite sincronizate în Supabase: <span id="auth-user-credits" class="text-white font-bold">150</span></p>
+                    <p class="text-xs text-zinc-400 pt-1">Credite sincronizate în Supabase: <span id="auth-user-credits" class="text-white font-bold">0</span></p>
                 </div>
                 <button onclick="signOutSupabase()" class="w-full py-3 rounded-xl bg-surfaceHover hover:bg-red-950/60 border border-borderCol hover:border-red-500/50 text-white font-bold text-sm transition-colors flex items-center justify-center gap-2">
                     <i data-lucide="log-out" class="w-4 h-4 text-red-400"></i> Deconectează-te
@@ -569,7 +508,7 @@
                         Autentificare
                     </button>
                     <button type="button" id="mode-signup-btn" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all">
-                        Creează cont (+150 credite)
+                        Creează cont (max 4 credite)
                     </button>
                 </div>
 
@@ -599,13 +538,16 @@
     <script>
         const SUPABASE_URL = 'https://katxwxkcoplzgqkrgggc.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_j2hGGLJgXXLsKp1eSFZg5w_FX795vrT';
+        const CREDIT_PER_DOWNLOADED_CLIP = 1;
+        const NEW_ACCOUNT_FREE_CREDITS = 4;
         const STRIPE_PRICING_MAP = {
-            Starter: { priceRon: 49, credits: 100 },
-            Creator: { priceRon: 129, credits: 350 },
-            'Pro Agency': { priceRon: 299, credits: 1000 }
+            'Pachet Start': { priceRon: 90, credits: 60, perClipRon: 1.5, billingType: 'one_time' },
+            'Creator Lunar': { priceRon: 180, credits: 180, perClipRon: 1.0, billingType: 'monthly_subscription' },
+            'Studio Volum': { priceRon: 380, credits: 400, perClipRon: 0.95, billingType: 'one_time_bulk' }
         };
-        let supabaseClient = null;
+        const STORAGE_ENDPOINTS_KEY = 'clipora_external_endpoints_v1';
 
+        let supabaseClient = null;
         try {
             if (window.supabase && typeof window.supabase.createClient === 'function') {
                 supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -615,151 +557,125 @@
         }
 
         const state = {
-            credits: 150,
+            credits: 0,
             user: null,
             authMode: 'login',
             selectedVideoTitle: 'Podcast despre Afaceri & Marketing',
             selectedVideoMinutes: 12,
+            videoPrompt: '',
             videoUrl: null,
             videoDurationSec: 0,
             isRealVideo: false,
             minSegSec: 30,
             maxSegSec: 60,
-            cost: 20,
+            cost: 4,
             estimatedClips: 4,
             captionStyle: 'tiktok',
             clips: [
                 {
                     id: 1,
-                    title: 'Clip #1 (00:00 - 00:42)',
-                    startTime: 0,
-                    endTime: 42,
-                    duration: '00:42',
-                    score: 96,
+                    title: 'Mini-Clip #1 (00:15 - 00:55)',
+                    startTime: 15,
+                    endTime: 55,
+                    duration: '00:40',
+                    score: 97,
                     bg: 'from-emerald-950 via-zinc-900 to-black',
-                    hook: 'MOMENT CHEIE #1',
-                    desc: 'Moment cheie din clip 🔥 #clipora #tiktokromania #reels'
+                    hook: '„Aici se schimbă totul — fii atent la ce urmează!”',
+                    desc: '„Aici se schimbă totul — fii atent la ce urmează!” (00:15 - 00:55) 🔥 #clipora #tiktokromania #reels'
                 },
                 {
                     id: 2,
-                    title: 'Clip #2 (00:42 - 01:36)',
-                    startTime: 42,
-                    endTime: 96,
-                    duration: '00:54',
-                    score: 92,
+                    title: 'Mini-Clip #2 (01:10 - 01:50)',
+                    startTime: 70,
+                    endTime: 110,
+                    duration: '00:40',
+                    score: 94,
                     bg: 'from-lime-950 via-zinc-900 to-black',
-                    hook: 'MOMENT CHEIE #2',
-                    desc: 'Moment viral gata de postat 🚀 #creatori #socialmedia #clipora'
+                    hook: '„Puțini își dau seama de ce se întâmplă în momentul ăsta.”',
+                    desc: '„Puțini își dau seama de ce se întâmplă în momentul ăsta.” (01:10 - 01:50) 🔥 #clipora #tiktokromania #reels'
                 }
             ]
         };
 
         function formatTime(sec) {
-            const s = Math.max(0, Math.floor(sec));
-            const m = Math.floor(s / 60);
-            const r = s % 60;
-            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+            const total = Math.max(0, Math.floor(Number(sec) || 0));
+            const mins = Math.floor(total / 60);
+            const secs = total % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
-        document.addEventListener('DOMContentLoaded', async () => {
-            lucide.createIcons();
-            renderClips();
-            await initAuthSession();
-        });
-
-        async function initAuthSession() {
-            if (!supabaseClient) return;
-            try {
-                const { data: { session } } = await supabaseClient.auth.getSession();
-                state.user = session?.user || null;
-                updateAuthUI();
-                if (state.user) {
-                    await fetchUserCredits(state.user.id);
-                }
-
-                supabaseClient.auth.onAuthStateChange(async (_event, sessionData) => {
-                    state.user = sessionData?.user || null;
-                    updateAuthUI();
-                    if (state.user) {
-                        await fetchUserCredits(state.user.id);
-                    } else {
-                        state.credits = 150;
-                        document.getElementById('credit-count').textContent = state.credits;
-                    }
-                });
-            } catch (e) {
-                console.warn('Session check error:', e);
-            }
-        }
-
-        async function fetchUserCredits(userId) {
-            if (!supabaseClient || !userId) return;
-            try {
-                const { data, error } = await supabaseClient
-                    .from('profiles')
-                    .select('credits')
-                    .eq('id', userId)
-                    .single();
-
-                if (!error && data && typeof data.credits === 'number') {
-                    state.credits = data.credits;
-                    document.getElementById('credit-count').textContent = state.credits;
-                    const authCreditsEl = document.getElementById('auth-user-credits');
-                    if (authCreditsEl) authCreditsEl.textContent = state.credits;
-                }
-            } catch (e) {
-                console.warn('Fetch credits error:', e);
-            }
+        function updateCreditsUI() {
+            const creditEl = document.getElementById('credit-count');
+            const authCreditsEl = document.getElementById('auth-user-credits');
+            if (creditEl) creditEl.textContent = String(state.credits);
+            if (authCreditsEl) authCreditsEl.textContent = String(state.credits);
         }
 
         async function persistCreditsToSupabase(newCredits) {
-            state.credits = Math.max(0, newCredits);
-            document.getElementById('credit-count').textContent = state.credits;
-            const authCreditsEl = document.getElementById('auth-user-credits');
-            if (authCreditsEl) authCreditsEl.textContent = state.credits;
+            const safeCredits = Math.max(0, parseInt(newCredits, 10) || 0);
+            state.credits = safeCredits;
+            updateCreditsUI();
 
-            if (!supabaseClient || !state.user) return;
-            try {
-                const { error } = await supabaseClient
-                    .from('profiles')
-                    .update({
-                        credits: state.credits,
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('id', state.user.id);
-
-                if (error) {
-                    console.warn('Update credits error:', error.message);
+            if (supabaseClient && state.user && state.user.id) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('profiles')
+                        .update({ credits: safeCredits, updated_at: new Date().toISOString() })
+                        .eq('id', state.user.id);
+                    if (error) {
+                        console.warn('Supabase credit update error:', error.message);
+                    }
+                } catch (err) {
+                    console.warn('Supabase credit update exception:', err);
                 }
-            } catch (e) {
-                console.warn('Persist credits exception:', e);
             }
         }
 
-        function updateAuthUI() {
-            const label = document.getElementById('auth-btn-label');
+        async function loadUserProfileAndCredits(user) {
+            state.user = user || null;
+            const authBtnLabel = document.getElementById('auth-btn-label');
             const loggedInBox = document.getElementById('auth-logged-in-box');
             const authForm = document.getElementById('auth-form');
-            const emailText = document.getElementById('auth-user-email');
-            const authCreditsEl = document.getElementById('auth-user-credits');
+            const userEmailEl = document.getElementById('auth-user-email');
 
-            if (state.user) {
-                const shortName = state.user.email ? state.user.email.split('@')[0] : 'Cont activ';
-                if (label) label.textContent = shortName;
-                if (emailText) emailText.textContent = state.user.email || '';
-                if (authCreditsEl) authCreditsEl.textContent = state.credits;
-                if (loggedInBox) loggedInBox.classList.remove('hidden');
-                if (authForm) authForm.classList.add('hidden');
-            } else {
-                if (label) label.textContent = 'Intră în cont';
+            if (!state.user) {
+                state.credits = 0;
+                if (authBtnLabel) authBtnLabel.textContent = 'Intră în cont';
                 if (loggedInBox) loggedInBox.classList.add('hidden');
                 if (authForm) authForm.classList.remove('hidden');
+                updateCreditsUI();
+                return;
             }
+
+            if (authBtnLabel) {
+                authBtnLabel.textContent = state.user.email ? state.user.email.split('@')[0] : 'Cont activ';
+            }
+            if (userEmailEl) userEmailEl.textContent = state.user.email || '';
+            if (loggedInBox) loggedInBox.classList.remove('hidden');
+            if (authForm) authForm.classList.add('hidden');
+
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('profiles')
+                        .select('credits')
+                        .eq('id', state.user.id)
+                        .single();
+                    if (!error && data && typeof data.credits === 'number') {
+                        state.credits = Math.max(0, data.credits);
+                    } else {
+                        state.credits = NEW_ACCOUNT_FREE_CREDITS;
+                    }
+                } catch (err) {
+                    console.warn('Could not load profile credits:', err);
+                }
+            }
+            updateCreditsUI();
         }
 
         function openAuthModal() {
-            updateAuthUI();
             const modal = document.getElementById('auth-modal');
+            if (!modal) return;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             lucide.createIcons();
@@ -767,68 +683,76 @@
 
         function closeAuthModal() {
             const modal = document.getElementById('auth-modal');
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
         function setAuthMode(mode) {
-            state.authMode = mode;
+            state.authMode = mode === 'signup' ? 'signup' : 'login';
             const loginBtn = document.getElementById('mode-login-btn');
             const signupBtn = document.getElementById('mode-signup-btn');
             const submitBtn = document.getElementById('auth-submit-btn');
 
-            if (mode === 'login') {
+            if (state.authMode === 'signup') {
+                loginBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
+                signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all';
+                submitBtn.textContent = 'Creează cont';
+            } else {
                 loginBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all';
                 signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
                 submitBtn.textContent = 'Intră în cont';
-            } else {
-                signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all';
-                loginBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
-                submitBtn.textContent = 'Creează cont gratuit';
             }
         }
 
         async function handleAuthSubmit(event) {
             event.preventDefault();
+            const email = document.getElementById('auth-email')?.value?.trim();
+            const password = document.getElementById('auth-password')?.value || '';
+            if (!email || password.length < 6) {
+                showToast('Introdu un email valid și o parolă de cel puțin 6 caractere.', 'error');
+                return;
+            }
             if (!supabaseClient) {
-                showToast('Clientul Supabase nu este disponibil.', 'error');
+                showToast('Clientul Supabase nu este disponibil în acest moment.', 'error');
                 return;
             }
 
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const submitBtn = document.getElementById('auth-submit-btn');
-            submitBtn.disabled = true;
-
             try {
                 if (state.authMode === 'signup') {
-                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
-                    if (error) throw error;
-                    showToast(
-                        data.session
-                            ? 'Cont creat! Ai primit 150 de credite în cloud.'
-                            : 'Cont creat! Verifică emailul sau autentifică-te.',
-                        'success'
-                    );
-                    if (data.session) {
-                        state.user = data.user;
-                        await fetchUserCredits(data.user.id);
-                        updateAuthUI();
-                        closeAuthModal();
+                    const { data, error } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { initial_credits: NEW_ACCOUNT_FREE_CREDITS }
+                        }
+                    });
+                    if (error) {
+                        showToast(error.message || 'Eroare la înregistrare.', 'error');
+                        return;
                     }
+                    if (data?.user) {
+                        state.user = data.user;
+                        await persistCreditsToSupabase(NEW_ACCOUNT_FREE_CREDITS);
+                        await loadUserProfileAndCredits(data.user);
+                    }
+                    closeAuthModal();
+                    showToast(`Cont creat! Ai primit ${NEW_ACCOUNT_FREE_CREDITS} credite gratuite (1 credit = 1 clip).`, 'success');
                 } else {
                     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                    if (error) throw error;
-                    state.user = data.user;
-                    await fetchUserCredits(data.user.id);
-                    updateAuthUI();
+                    if (error) {
+                        showToast(error.message || 'Autentificare eșuată.', 'error');
+                        return;
+                    }
+                    if (data?.user) {
+                        await loadUserProfileAndCredits(data.user);
+                    }
                     closeAuthModal();
-                    showToast('Autentificare reușită! Creditele au fost sincronizate.', 'success');
+                    showToast('Te-ai autentificat cu succes!', 'success');
                 }
             } catch (err) {
-                showToast(err.message || 'Eroare la autentificare.', 'error');
-            } finally {
-                submitBtn.disabled = false;
+                console.warn('Auth error:', err);
+                showToast('A apărut o eroare la autentificare.', 'error');
             }
         }
 
@@ -836,69 +760,130 @@
             if (!supabaseClient) return;
             try {
                 await supabaseClient.auth.signOut();
-                state.user = null;
-                updateAuthUI();
+                await loadUserProfileAndCredits(null);
                 closeAuthModal();
                 showToast('Te-ai deconectat din cont.', 'info');
             } catch (err) {
-                showToast('Eroare la deconectare.', 'error');
+                console.warn('Sign out error:', err);
             }
         }
 
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-            const activeTab = document.getElementById('tab-' + tabId);
-            if (activeTab) activeTab.classList.remove('hidden');
+        function saveExternalEndpoints() {
+            const payload = {
+                aiBackendEnabled: Boolean(document.getElementById('ai-backend-toggle')?.checked),
+                aiBackendUrl: (document.getElementById('ai-backend-url')?.value || '').trim(),
+                stripeCheckoutUrl: (document.getElementById('stripe-checkout-url')?.value || '').trim()
+            };
+            try {
+                localStorage.setItem(STORAGE_ENDPOINTS_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('Could not save endpoints to localStorage:', err);
+            }
+            const stripeStatus = document.getElementById('stripe-status-text');
+            if (stripeStatus) {
+                stripeStatus.textContent = payload.stripeCheckoutUrl
+                    ? `Link Stripe activ: ${payload.stripeCheckoutUrl}`
+                    : 'Lipește linkul tău de Stripe Payment Link / Checkout; fără link, pachetele adaugă credite în modul de testare.';
+            }
+        }
+
+        function loadExternalEndpoints() {
+            try {
+                const raw = localStorage.getItem(STORAGE_ENDPOINTS_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                const aiToggle = document.getElementById('ai-backend-toggle');
+                const aiUrl = document.getElementById('ai-backend-url');
+                const stripeUrl = document.getElementById('stripe-checkout-url');
+                if (aiToggle && typeof parsed.aiBackendEnabled === 'boolean') aiToggle.checked = parsed.aiBackendEnabled;
+                if (aiUrl && typeof parsed.aiBackendUrl === 'string') aiUrl.value = parsed.aiBackendUrl;
+                if (stripeUrl && typeof parsed.stripeCheckoutUrl === 'string') stripeUrl.value = parsed.stripeCheckoutUrl;
+                toggleAiBackendConfig();
+            } catch (err) {
+                console.warn('Could not load endpoints from localStorage:', err);
+            }
+        }
+
+        async function testAiBackendConnection() {
+            saveExternalEndpoints();
+            const url = (document.getElementById('ai-backend-url')?.value || '').trim();
+            if (!url) {
+                showToast('Introdu mai întâi URL-ul serverului AI.', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ping: true, source: 'clipora_health_check' })
+                });
+                if (res.ok) {
+                    showToast('Legătura cu serverul AI extern a reușit!', 'success');
+                } else {
+                    showToast(`Serverul a răspuns cu status ${res.status}.`, 'info');
+                }
+            } catch (err) {
+                showToast('Nu s-a putut contacta serverul AI extern.', 'error');
+            }
+        }
+
+        function switchTab(tabName) {
+            const validTabs = ['create', 'clips', 'pricing'];
+            const activeTab = validTabs.includes(tabName) ? tabName : 'create';
+
+            document.querySelectorAll('.tab-section').forEach(sec => {
+                sec.classList.toggle('hidden', sec.id !== `tab-${activeTab}`);
+            });
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.className = 'nav-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-lime-electric text-black';
-                } else {
-                    btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover';
-                }
+                const isSelected = btn.getAttribute('data-tab') === activeTab;
+                btn.className = isSelected
+                    ? 'nav-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-lime-electric text-black'
+                    : 'nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover';
             });
 
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.className = 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-lime-electric';
-                } else {
-                    btn.className = 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-zinc-400';
-                }
+                const isSelected = btn.getAttribute('data-tab') === activeTab;
+                btn.className = isSelected
+                    ? 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-lime-electric'
+                    : 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-zinc-400';
             });
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (activeTab === 'clips') {
+                renderClips();
+            }
+            lucide.createIcons();
         }
 
         function handleFileSelect(event) {
-            const file = event.target.files[0];
+            const file = event?.target?.files?.[0];
             if (!file) return;
 
-            if (state.videoUrl) {
-                URL.revokeObjectURL(state.videoUrl);
+            if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
+                try {
+                    URL.revokeObjectURL(state.videoUrl);
+                } catch (err) {
+                    console.warn('Could not revoke previous object URL:', err);
+                }
             }
 
-            const url = URL.createObjectURL(file);
-            state.videoUrl = url;
+            const objectUrl = URL.createObjectURL(file);
+            state.videoUrl = objectUrl;
             state.isRealVideo = true;
-            state.selectedVideoTitle = file.name;
+            state.selectedVideoTitle = file.name.replace(/\.[^/.]+$/, '') || 'Video Încărcat';
 
-            const tempVideo = document.createElement('video');
-            tempVideo.preload = 'metadata';
-            tempVideo.src = url;
-            tempVideo.onloadedmetadata = function () {
-                const dur = Math.floor(tempVideo.duration || 0);
+            const probeVideo = document.createElement('video');
+            probeVideo.preload = 'metadata';
+            probeVideo.src = objectUrl;
+            probeVideo.onloadedmetadata = () => {
+                const dur = Number.isFinite(probeVideo.duration) && probeVideo.duration > 0 ? Math.floor(probeVideo.duration) : 120;
                 state.videoDurationSec = dur;
-                state.selectedVideoMinutes = Math.max(1, Math.ceil(dur / 60));
+                state.selectedVideoMinutes = Math.max(1, Math.round(dur / 60));
                 recalcEstimate();
-
-                const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
                 document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${file.name}</span>`;
-                document.getElementById('dropzone-subtitle').textContent = `Durată reală: ${formatTime(dur)} • ${sizeMb} MB • Gata pentru procesare`;
+                document.getElementById('dropzone-subtitle').textContent = `Fișier local (${formatTime(dur)}) • Mod Video Real 9:16 activ`;
                 document.getElementById('selected-source-badge').classList.remove('hidden');
-                showToast(`Video încărcat (${formatTime(dur)})! Poți genera clipurile.`, 'success');
-            };
-            tempVideo.onerror = function () {
-                showToast('Nu am putut citi durata videoclipului. Încearcă un fișier MP4/WebM.', 'error');
+                showToast(`Videoclip încărcat: ${file.name} (${formatTime(dur)}).`, 'success');
             };
         }
 
@@ -908,9 +893,12 @@
                 : state.selectedVideoMinutes * 60;
             const highlightCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
             state.estimatedClips = highlightCount;
-            state.cost = Math.max(10, Math.min(80, highlightCount * 5));
-            document.getElementById('estimated-clips').textContent = highlightCount;
-            document.getElementById('estimated-cost').textContent = state.cost;
+            state.cost = highlightCount * CREDIT_PER_DOWNLOADED_CLIP;
+
+            const clipsEl = document.getElementById('estimated-clips');
+            const costEl = document.getElementById('estimated-cost');
+            if (clipsEl) clipsEl.textContent = String(highlightCount);
+            if (costEl) costEl.textContent = String(state.cost);
         }
 
         function handleYoutubePaste() {
@@ -920,11 +908,12 @@
                 return;
             }
             state.selectedVideoTitle = 'Video YouTube Importat';
-            state.cost = 30;
+            state.cost = state.estimatedClips * CREDIT_PER_DOWNLOADED_CLIP;
             document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">Video YouTube preluat cu succes</span>`;
             document.getElementById('dropzone-subtitle').textContent = url.length > 50 ? url.substring(0, 50) + '…' : url;
             document.getElementById('selected-source-badge').classList.remove('hidden');
-            document.getElementById('estimated-cost').textContent = state.cost;
+            const costEl = document.getElementById('estimated-cost');
+            if (costEl) costEl.textContent = String(state.cost);
             showToast('Link YouTube preluat! Poți începe generarea.', 'success');
         }
 
@@ -962,7 +951,7 @@
 
         function getCaptionHtml(text) {
             if (state.captionStyle === 'none') return '';
-            const clean = text.replace(/<[^>]*>/g, '');
+            const clean = String(text || '').replace(/<[^>]*>/g, '');
             if (state.captionStyle === 'minimal') {
                 return `<span class="caption-minimal text-xs inline-block">${clean}</span>`;
             }
@@ -972,22 +961,154 @@
             return `<p class="caption-hormozi text-lg sm:text-xl leading-tight">${clean}</p>`;
         }
 
+        function handleVideoPromptChange(event) {
+            state.videoPrompt = (event?.target?.value || '').trim();
+        }
+
+        async function callGeminiWithBackoff(payload, maxRetries = 3) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            let delayMs = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                    if (response.status !== 429 && response.status < 500) {
+                        return null;
+                    }
+                } catch (_err) {
+                    if (attempt === maxRetries) {
+                        return null;
+                    }
+                }
+                if (attempt < maxRetries) {
+                    await new Promise(resolve => setTimeout(resolve, delayMs));
+                    delayMs *= 2;
+                }
+            }
+            return null;
+        }
+
+        async function generateAiCaptionsFromPrompt() {
+            if (!Array.isArray(state.clips) || state.clips.length === 0) {
+                buildSegments();
+            }
+
+            const count = state.clips.length;
+            const contextText = state.videoPrompt || state.selectedVideoTitle || 'Videoclip scurt pentru TikTok și Reels';
+
+            showToast('Se generează subtitrări și descrieri cu Gemini AI...', 'info');
+
+            const systemPrompt = "Ești un specialist în clipuri scurte virale (TikTok, Reels, Shorts) în limba română. Generezi replici scurte, clare și de impact pentru subtitrări pe fiecare segment, plus descrieri cu hashtag-uri relevante.";
+            const userQuery = `Contextul videoclipului: "${contextText}". Titlu: "${state.selectedVideoTitle}". Generează exact ${count} elemente pentru ${count} segmente video.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                caption: { type: "STRING" },
+                                description: { type: "STRING" }
+                            },
+                            propertyOrdering: ["caption", "description"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiWithBackoff(payload);
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (rawJson) {
+                    const parsed = JSON.parse(rawJson);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        state.clips = state.clips.map((clip, idx) => {
+                            const item = parsed[idx % parsed.length] || {};
+                            const aiCaption = String(item.caption || clip.hook || '').trim();
+                            const aiDesc = String(item.description || clip.desc || '').trim();
+                            return {
+                                ...clip,
+                                hook: aiCaption ? `„${aiCaption.replace(/^[„"”]+|[„"”]+$/g, '')}”` : clip.hook,
+                                desc: aiDesc || clip.desc
+                            };
+                        });
+                        renderClips();
+                        showToast(`Gemini AI a actualizat ${state.clips.length} subtitrări și descrieri!`, 'success');
+                        return;
+                    }
+                }
+            } catch (_err) {
+                // Folosim fallback-ul local inteligent dacă API-ul nu este disponibil
+            }
+
+            const fallbackLines = buildPromptSmartLines();
+            state.clips = state.clips.map((clip, idx) => {
+                const line = fallbackLines[idx % fallbackLines.length];
+                return {
+                    ...clip,
+                    hook: line,
+                    desc: `${line} (${formatTime(clip.startTime)} - ${formatTime(clip.endTime)}) 🔥 #clipora #tiktokromania #reels`
+                };
+            });
+            renderClips();
+            showToast('Subtitrările au fost actualizate din contextul introdus.', 'info');
+        }
+
+        function buildPromptSmartLines() {
+            const cleaned = (state.videoPrompt || '').replace(/\s+/g, ' ').trim();
+            if (!cleaned) {
+                return [
+                    '„Aici se schimbă totul — fii atent la ce urmează!”',
+                    '„Puțini își dau seama de ce se întâmplă în momentul ăsta.”',
+                    '„Asta este replica pe care o vei reține din tot clipul.”',
+                    '„Momentul cheie al discuției — exact aici începe tensiunea.”',
+                    '„Nimeni nu se aștepta să spună asta chiar acum.”',
+                    '„Concluzia scurtă și directă pe care trebuie să o auzi.”',
+                    '„Detaliul mic care face toată diferența în poveste.”',
+                    '„Secvența cu cel mai mare impact din toată înregistrarea.”'
+                ];
+            }
+
+            const shortPrompt = cleaned.length > 54 ? cleaned.slice(0, 51).trim() + '…' : cleaned;
+            const keywords = cleaned
+                .split(/[\s,.;:!?—–-]+/)
+                .map(w => w.replace(/[^a-zA-ZăâîșțĂÂÎȘȚ0-9€$]/g, ''))
+                .filter(w => w.length >= 4);
+
+            const focusWord = keywords[0] || 'momentul';
+            const secondWord = keywords[1] || 'decizia';
+
+            return [
+                `„${shortPrompt}”`,
+                `„Exact aici intră în scenă ${focusWord} — fii atent!”`,
+                `„Nimeni nu se aștepta la ${secondWord} chiar acum.”`,
+                `„Momentul cheie din contextul: ${shortPrompt}”`,
+                `„Aici se schimbă ritmul — urmărește reacția.”`,
+                `„Replica tare pe care merită să o dai mai departe.”`
+            ];
+        }
+
         function buildSegments() {
             const totalDur = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
                 : Math.min(state.maxSegSec * 4, state.selectedVideoMinutes * 60);
             const segLen = Math.min(state.maxSegSec, Math.max(15, Math.floor(totalDur / 6) || state.maxSegSec));
             const targetCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
-            const sampleLines = [
-                '„Aici se schimbă totul — fii atent la ce urmează!”',
-                '„Puțini își dau seama de ce se întâmplă în momentul ăsta.”',
-                '„Asta este replica pe care o vei reține din tot clipul.”',
-                '„Momentul cheie al discuției — exact aici începe tensiunea.”',
-                '„Nimeni nu se aștepta să spună asta chiar acum.”',
-                '„Concluzia scurtă și directă pe care trebuie să o auzi.”',
-                '„Detaliul mic care face toată diferența în poveste.”',
-                '„Secvența cu cel mai mare impact din toată înregistrarea.”'
-            ];
+            const sampleLines = buildPromptSmartLines();
             const bgs = [
                 'from-emerald-950 via-zinc-900 to-black',
                 'from-lime-950 via-zinc-900 to-black',
@@ -1003,6 +1124,7 @@
                 const end = Math.min(totalDur, start + segLen);
                 if (end <= start) continue;
                 const lineText = sampleLines[i % sampleLines.length];
+                const contextPrefix = state.videoPrompt ? `${state.videoPrompt} — ` : '';
                 clips.push({
                     id: i + 1,
                     title: `Mini-Clip #${i + 1} (${formatTime(start)} - ${formatTime(end)})`,
@@ -1012,7 +1134,7 @@
                     score: Math.min(99, 98 - i * 2),
                     bg: bgs[i % bgs.length],
                     hook: lineText,
-                    desc: `${lineText} (${formatTime(start)} - ${formatTime(end)}) 🔥 #clipora #tiktokromania #reels`
+                    desc: `${contextPrefix}${lineText} (${formatTime(start)} - ${formatTime(end)}) 🔥 #clipora #tiktokromania #reels`
                 });
             }
             state.clips = clips.length > 0 ? clips : [{
@@ -1030,7 +1152,10 @@
 
         function renderClips() {
             const grid = document.getElementById('clips-grid');
-            document.getElementById('clips-badge').textContent = state.clips.length;
+            const badge = document.getElementById('clips-badge');
+            if (badge) badge.textContent = String(state.clips.length);
+            if (!grid) return;
+
             grid.innerHTML = state.clips.map(clip => `
                 <div class="bg-surface border border-borderCol hover:border-lime-electric/60 rounded-3xl overflow-hidden flex flex-col transition-all group">
                     <div class="relative aspect-[9/16] bg-gradient-to-br ${clip.bg} overflow-hidden">
@@ -1075,7 +1200,7 @@
                                            class="w-12 bg-transparent text-lime-electric font-mono text-right outline-none">
                                 </label>
                             </div>
-                            <input type="text" value="${clip.hook.replace(/<[^>]*>/g, '')}"
+                            <input type="text" value="${String(clip.hook || '').replace(/<[^>]*>/g, '')}"
                                oninput="updateClipCaption(${clip.id}, this.value)"
                                placeholder="Editează subtitrarea / replica..."
                                class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none">
@@ -1179,7 +1304,12 @@
 
         function exportSegmentWebM(id, start, end) {
             if (!state.isRealVideo || !state.videoUrl) {
-                showToast('Încarcă un video real pentru a exporta segmentul WebM.', 'info');
+                showToast('Încarcă un video real pentru a exporta și descărca segmentul WebM (1 credit / clip).', 'info');
+                return;
+            }
+            if (state.credits < CREDIT_PER_DOWNLOADED_CLIP) {
+                showToast('Ai nevoie de 1 credit pentru a descărca acest clip!', 'error');
+                switchTab('pricing');
                 return;
             }
             const vid = document.getElementById('vid-' + id);
@@ -1208,7 +1338,9 @@
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                showToast(`Clip #${id} exportat cu succes ca WebM!`, 'success');
+                setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+                persistCreditsToSupabase(state.credits - CREDIT_PER_DOWNLOADED_CLIP);
+                showToast(`Clip #${id} descărcat! S-a consumat 1 credit (1 credit = 1 clip descărcat).`, 'success');
             };
 
             vid.currentTime = start;
@@ -1231,8 +1363,13 @@
         }
 
         async function startGeneration() {
-            if (state.credits < state.cost) {
-                showToast(`Nu ai suficiente credite! Ai nevoie de ${state.cost} credite.`, 'error');
+            if (!state.user) {
+                showToast('Creditele gratuite se acordă doar la crearea contului. Autentifică-te sau creează cont (max 4 credite).', 'info');
+                openAuthModal();
+                return;
+            }
+            if (state.credits < CREDIT_PER_DOWNLOADED_CLIP) {
+                showToast('Nu ai credite disponibile! 1 credit = 1 clip descărcat.', 'error');
                 switchTab('pricing');
                 return;
             }
@@ -1248,6 +1385,7 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             title: state.selectedVideoTitle,
+                            prompt: state.videoPrompt,
                             durationSec: state.videoDurationSec || state.selectedVideoMinutes * 60,
                             minSegmentSec: state.minSegSec,
                             maxSegmentSec: state.maxSegSec,
@@ -1259,9 +1397,8 @@
                         const payload = await res.json();
                         if (Array.isArray(payload.clips) && payload.clips.length > 0) {
                             state.clips = payload.clips;
-                            persistCreditsToSupabase(state.credits - state.cost);
                             renderClips();
-                            showToast(`Serverul AI a generat ${state.clips.length} clipuri (-${state.cost} credite).`, 'success');
+                            showToast(`Serverul AI a pregătit ${state.clips.length} clipuri. Se consumă 1 credit per clip descărcat.`, 'success');
                             switchTab('clips');
                             return;
                         }
@@ -1299,11 +1436,10 @@
                     setTimeout(() => {
                         modal.classList.add('hidden');
                         modal.classList.remove('flex');
-                        persistCreditsToSupabase(state.credits - state.cost);
                         buildSegments();
                         renderClips();
-                        document.getElementById('clips-subtitle').textContent = `Generate din: „${state.selectedVideoTitle}” • ${state.clips.length} segmente verticale 9:16.`;
-                        showToast(`Succes! ${state.clips.length} clipuri create (-${state.cost} credite).`, 'success');
+                        document.getElementById('clips-subtitle').textContent = `Generate din: „${state.selectedVideoTitle}” • ${state.clips.length} segmente (1 credit = 1 clip descărcat).`;
+                        showToast(`Succes! ${state.clips.length} clipuri pregătite. 1 credit se consumă la descărcarea fiecărui clip.`, 'success');
                         switchTab('clips');
                     }, 350);
                     return;
@@ -1327,20 +1463,25 @@
         }
 
         function toggleAiBackendConfig() {
-            const checked = document.getElementById('ai-backend-toggle')?.checked;
+            const checked = Boolean(document.getElementById('ai-backend-toggle')?.checked);
             const panel = document.getElementById('ai-backend-panel');
-            if (!panel) return;
-            panel.classList.toggle('hidden', !checked);
+            const badge = document.getElementById('ai-backend-status');
+            if (panel) panel.classList.toggle('hidden', !checked);
+            if (badge) {
+                if (checked) {
+                    badge.textContent = 'Server AI Activ';
+                    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric';
+                } else {
+                    badge.textContent = 'Gratuit • Mod Browser';
+                    badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric';
+                }
+            }
+            saveExternalEndpoints();
         }
 
         function detectViralMomentsAI() {
             buildSegments();
-            const hooks = [
-                '„Aici se schimbă totul — fii atent la ce urmează!”',
-                '„Puțini își dau seama de ce se întâmplă în momentul ăsta.”',
-                '„Asta este replica pe care o vei reține din tot clipul.”',
-                '„Momentul cheie al discuției — exact aici începe tensiunea.”'
-            ];
+            const hooks = buildPromptSmartLines();
             state.clips = state.clips.map((clip, index) => ({
                 ...clip,
                 score: Math.min(99, 92 + ((index * 2) % 8)),
@@ -1348,36 +1489,45 @@
                 title: `Mini-Clip #${index + 1} (${formatTime(clip.startTime)} - ${formatTime(clip.endTime)})`
             }));
             renderClips();
-            showToast(`Am extras ${state.clips.length} mini-clipuri din momentele cheie, cu subtitrare inclusă.`, 'success');
+            showToast(
+                state.videoPrompt
+                    ? `Am extras ${state.clips.length} mini-clipuri pe baza promptului tău.`
+                    : `Am extras ${state.clips.length} mini-clipuri din momentele cheie, cu subtitrare inclusă.`,
+                'success'
+            );
             switchTab('clips');
         }
 
         async function buyCredits(amount, planName) {
+            saveExternalEndpoints();
             const checkoutUrl = document.getElementById('stripe-checkout-url')?.value?.trim();
-            const planInfo = STRIPE_PRICING_MAP[planName] || { priceRon: 49, credits: amount };
+            const planInfo = STRIPE_PRICING_MAP[planName] || { priceRon: 90, credits: amount, perClipRon: 1.5, billingType: 'one_time' };
 
             if (checkoutUrl) {
                 try {
                     const targetUrl = new URL(checkoutUrl);
                     targetUrl.searchParams.set('plan', planName);
                     targetUrl.searchParams.set('credits', String(planInfo.credits));
+                    targetUrl.searchParams.set('price_ron', String(planInfo.priceRon));
+                    targetUrl.searchParams.set('billing', planInfo.billingType);
                     if (state.user?.email) {
                         targetUrl.searchParams.set('prefilled_email', state.user.email);
                     }
                     window.open(targetUrl.toString(), '_blank', 'noopener,noreferrer');
-                    showToast(`Sesiunea Stripe (${planName} — ${planInfo.priceRon} RON) a fost deschisă.`, 'info');
+                    showToast(`Sesiunea Stripe (${planName} — ${planInfo.priceRon} RON / ${planInfo.credits} credite) a fost deschisă.`, 'info');
                     return;
                 } catch (err) {
                     console.warn('Invalid Stripe URL fallback:', err);
                 }
             }
 
-            persistCreditsToSupabase(state.credits + planInfo.credits);
-            showToast(`Credite adăugate (${planInfo.priceRon} RON): +${planInfo.credits} credite (${planName}).`, 'success');
+            await persistCreditsToSupabase(state.credits + planInfo.credits);
+            showToast(`Credite adăugate (${planInfo.priceRon} RON): +${planInfo.credits} credite (${planName}, ${planInfo.perClipRon.toFixed(2).replace('.', ',')} lei/clip).`, 'success');
         }
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const colors = type === 'success'
                 ? 'border-lime-electric/60 bg-surface text-white'
@@ -1402,6 +1552,28 @@
                 setTimeout(() => toast.remove(), 300);
             }, 3500);
         }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadExternalEndpoints();
+            recalcEstimate();
+            updateCreditsUI();
+            renderClips();
+            lucide.createIcons();
+
+            if (supabaseClient) {
+                try {
+                    const { data } = await supabaseClient.auth.getSession();
+                    if (data?.session?.user) {
+                        await loadUserProfileAndCredits(data.session.user);
+                    }
+                    supabaseClient.auth.onAuthStateChange(async (_event, session) => {
+                        await loadUserProfileAndCredits(session?.user || null);
+                    });
+                } catch (err) {
+                    console.warn('Supabase session check failed:', err);
+                }
+            }
+        });
     </script>
 </body>
 </html>
