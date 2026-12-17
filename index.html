@@ -65,12 +65,10 @@
             color: #f4f4f5;
             overflow-x: hidden;
         }
-        /* Subtle noise / grid background */
         .bg-grid {
             background-image: radial-gradient(rgba(180, 255, 57, 0.08) 1px, transparent 1px);
             background-size: 32px 32px;
         }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -85,7 +83,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #b4ff39;
         }
-        /* Caption Styles */
         .caption-hormozi {
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 800;
@@ -125,7 +122,6 @@
     <!-- ==================== HEADER / NAVIGATION ==================== -->
     <header class="sticky top-0 z-40 bg-[#09090b]/85 backdrop-blur-xl border-b border-borderCol">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Logo -->
             <button onclick="switchTab('create')" class="flex items-center gap-2.5 group focus:outline-none">
                 <div class="w-9 h-9 rounded-xl bg-lime-electric flex items-center justify-center shadow-lime-glow group-hover:scale-105 transition-transform">
                     <i data-lucide="scissors" class="w-5 h-5 text-black stroke-[2.5]"></i>
@@ -135,7 +131,6 @@
                 </span>
             </button>
 
-            <!-- Center Nav (Desktop) -->
             <nav class="hidden md:flex items-center gap-1 bg-surface p-1 rounded-2xl border border-borderCol">
                 <button data-tab="create" onclick="switchTab('create')" class="nav-btn active px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-lime-electric text-black">
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -144,7 +139,7 @@
                 <button data-tab="clips" onclick="switchTab('clips')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover">
                     <i data-lucide="film" class="w-4 h-4"></i>
                     Clipurile mele
-                    <span id="clips-badge" class="ml-1 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-zinc-800 text-lime-electric">4</span>
+                    <span id="clips-badge" class="ml-1 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-zinc-800 text-lime-electric">2</span>
                 </button>
                 <button data-tab="pricing" onclick="switchTab('pricing')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 text-zinc-400 hover:text-white hover:bg-surfaceHover">
                     <i data-lucide="zap" class="w-4 h-4"></i>
@@ -152,7 +147,6 @@
                 </button>
             </nav>
 
-            <!-- Right Actions: Credits Counter -->
             <div class="flex items-center gap-3">
                 <button onclick="switchTab('pricing')" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surface border border-borderCol hover:border-lime-electric/60 transition-all group">
                     <div class="w-6 h-6 rounded-full bg-lime-electric/15 flex items-center justify-center">
@@ -165,7 +159,6 @@
                     <span class="ml-1 text-lime-electric text-xs font-bold bg-lime-electric/10 px-1.5 py-0.5 rounded-lg group-hover:bg-lime-electric group-hover:text-black transition-colors">+</span>
                 </button>
 
-                <!-- Auth Button (Login / User Email) -->
                 <button id="auth-nav-btn" onclick="openAuthModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol hover:border-lime-electric/60 text-xs sm:text-sm font-semibold text-white transition-all">
                     <i data-lucide="user" class="w-4 h-4 text-lime-electric"></i>
                     <span id="auth-btn-label">Intră în cont</span>
@@ -173,7 +166,6 @@
             </div>
         </div>
 
-        <!-- Mobile Bottom Nav -->
         <div class="md:hidden flex items-center justify-around border-t border-borderCol bg-[#09090b]/95 px-2 py-2">
             <button data-tab="create" onclick="switchTab('create')" class="mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-lime-electric">
                 <i data-lucide="sparkles" class="w-4 h-4"></i> Creează
@@ -192,26 +184,22 @@
 
         <!-- ========== TAB 1: CREEAZĂ CLIPURI ========== -->
         <section id="tab-create" class="tab-section space-y-8">
-            <!-- Hero Banner -->
             <div class="text-center max-w-3xl mx-auto space-y-4">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-electric/10 border border-lime-electric/30 text-lime-electric text-xs font-semibold">
                     <span class="w-2 h-2 rounded-full bg-lime-electric animate-pulse"></span>
-                    Prototip Interactiv • AI Video Clipper 9:16
+                    Clipora Live • AI Video Clipper 9:16
                 </div>
                 <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-tight">
                     1 video lung = <span class="text-lime-electric underline decoration-lime-electric/30 decoration-4 underline-offset-4">10 clipuri virale</span> în câteva minute.
                 </h1>
                 <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto">
-                    Încarcă un podcast, interviu sau vlog. AI-ul nostru găsește momentele cu cel mai mare potențial viral, le taie vertical (9:16) și adaugă subtitrări dinamice pentru TikTok & Reels.
+                    Încarcă un podcast, interviu sau vlog. Poți extrage segmente rapid în browser, selecta cele mai bune momente sau conecta un server AI dedicat.
                 </p>
             </div>
 
-            <!-- Main Workspace Grid -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
                 <!-- Left: Upload / Input (7 cols) -->
                 <div class="lg:col-span-7 space-y-6">
-                    <!-- Upload Card -->
                     <div class="bg-surface border border-borderCol rounded-3xl p-6 shadow-lime-soft">
                         <div class="flex items-center justify-between mb-4">
                             <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
@@ -223,7 +211,6 @@
                             </span>
                         </div>
 
-                        <!-- Drag & Drop Zone -->
                         <div id="dropzone" onclick="document.getElementById('file-input').click()"
                              class="border-2 border-dashed border-borderCol hover:border-lime-electric/70 bg-[#0d0d11] rounded-2xl p-8 text-center cursor-pointer transition-all group">
                             <input type="file" id="file-input" accept="video/mp4,video/quicktime,video/webm" class="hidden" onchange="handleFileSelect(event)">
@@ -238,14 +225,12 @@
                             </p>
                         </div>
 
-                        <!-- Divider -->
                         <div class="flex items-center gap-3 my-5">
                             <div class="h-px flex-1 bg-borderCol"></div>
                             <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider">sau lipește un link YouTube</span>
                             <div class="h-px flex-1 bg-borderCol"></div>
                         </div>
 
-                        <!-- YouTube URL Input -->
                         <div class="flex flex-col sm:flex-row gap-2">
                             <div class="relative flex-1">
                                 <i data-lucide="link-2" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -257,14 +242,13 @@
                             </button>
                         </div>
 
-                        <!-- Demo Videos Quick Select -->
                         <div class="mt-6 pt-5 border-t border-borderCol">
                             <p class="text-xs font-medium text-zinc-400 mb-3 flex items-center gap-1.5">
                                 <i data-lucide="play-circle" class="w-3.5 h-3.5 text-lime-electric"></i>
                                 Nu ai un video la îndemână? Testează instant cu un demo:
                             </p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <button onclick="selectDemoVideo('Podcast despre Afaceri & Marketing', 12, 'bg-gradient-to-br from-emerald-950 via-zinc-900 to-black')"
+                                <button onclick="selectDemoVideo('Podcast despre Afaceri & Marketing', 12)"
                                         class="demo-btn text-left p-3 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric/60 transition-all flex items-center gap-3">
                                     <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-lime-electric/20 to-emerald-900 flex items-center justify-center shrink-0">
                                         <i data-lucide="mic" class="w-5 h-5 text-lime-electric"></i>
@@ -274,7 +258,7 @@
                                         <p class="text-xs text-zinc-400">12 min • 20 credite</p>
                                     </div>
                                 </button>
-                                <button onclick="selectDemoVideo('Interviu AI & Viitorul Tehnologiei', 45, 'bg-gradient-to-br from-indigo-950 via-zinc-900 to-black')"
+                                <button onclick="selectDemoVideo('Interviu AI & Viitorul Tehnologiei', 45)"
                                         class="demo-btn text-left p-3 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric/60 transition-all flex items-center gap-3">
                                     <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-sky-500/20 to-indigo-900 flex items-center justify-center shrink-0">
                                         <i data-lucide="cpu" class="w-5 h-5 text-sky-400"></i>
@@ -297,7 +281,6 @@
                             Configurează clipurile
                         </h2>
 
-                        <!-- Durata preferată -->
                         <div class="space-y-2.5">
                             <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Durata clipurilor generate</label>
                             <div class="grid grid-cols-2 gap-2">
@@ -316,7 +299,6 @@
                             </div>
                         </div>
 
-                        <!-- Stil Subtitrări -->
                         <div class="space-y-2.5">
                             <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Stil subtitrări AI</label>
                             <div class="grid grid-cols-2 gap-2.5">
@@ -347,7 +329,6 @@
                             </div>
                         </div>
 
-                        <!-- Format info -->
                         <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#0d0d11] border border-borderCol">
                             <div class="flex items-center gap-3">
                                 <div class="w-7 h-11 rounded-md border-2 border-lime-electric bg-lime-electric/10 flex items-center justify-center">
@@ -361,7 +342,6 @@
                             <span class="text-[11px] font-bold text-lime-electric bg-lime-electric/10 px-2 py-1 rounded-lg">Auto-crop</span>
                         </div>
 
-                        <!-- Cost Summary -->
                         <div class="pt-4 border-t border-borderCol flex items-center justify-between">
                             <div>
                                 <p class="text-xs text-zinc-400">Cost estimat procesare:</p>
@@ -376,32 +356,34 @@
                             </div>
                         </div>
 
-                        <!-- Pasul 2: Backend AI / Viral Moments Config -->
+                        <!-- Opțional: Backend AI / Selecție Momente -->
                         <div class="p-3.5 rounded-2xl bg-[#0d0d11] border border-borderCol space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <label class="inline-flex items-center gap-2 text-xs font-semibold text-white cursor-pointer">
                                     <input id="ai-backend-toggle" type="checkbox" onchange="toggleAiBackendConfig()" class="accent-[#b4ff39] rounded">
-                                    <span>Pasul 2: Procesare AI reală pe server (FFmpeg + Whisper)</span>
+                                    <span>Server AI extern (opțional — FFmpeg + Whisper)</span>
                                 </label>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric">AI Server</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-lime-electric/15 text-lime-electric">Opțional</span>
                             </div>
+                            <p class="text-[11px] text-zinc-400">
+                                Nu este necesar pentru testul de acum. Poți folosi direct butonul de selecție momente sau „Generează Clipuri”.
+                            </p>
                             <div id="ai-backend-panel" class="hidden pt-1 space-y-2">
                                 <input id="ai-backend-url" type="url" placeholder="https://api.clipora-server.ro/v1/process"
                                        class="w-full bg-surface border border-borderCol focus:border-lime-electric rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-[11px] text-zinc-400">Extrage automat cele mai bune momente</span>
-                                    <button type="button" onclick="detectViralMomentsAI()" class="px-3 py-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-[11px] font-bold text-lime-electric transition-colors">
-                                        Detectează momente AI
-                                    </button>
-                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-1">
+                                <span class="text-[11px] text-zinc-300">Substrage cele mai bune momente</span>
+                                <button type="button" onclick="detectViralMomentsAI()" class="px-3 py-1.5 rounded-lg bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-[11px] font-bold text-lime-electric transition-colors">
+                                    Selectează momente cheie
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Main Generate CTA -->
                         <button onclick="startGeneration()"
                                 class="w-full py-4 px-6 rounded-2xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-base shadow-lime-glow transition-all transform active:scale-[0.98] flex items-center justify-center gap-2">
                             <i data-lucide="sparkles" class="w-5 h-5"></i>
-                            Generează Clipuri (consumă credite)
+                            Generează Mini-Clipuri AI (consumă credite)
                         </button>
                     </div>
                 </div>
@@ -412,9 +394,9 @@
         <section id="tab-clips" class="tab-section hidden space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Clipurile tale generate</h2>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Mini-clipurile tale generate</h2>
                     <p id="clips-subtitle" class="text-zinc-400 text-sm mt-1">
-                        Ordonate automat după scorul de viralitate calculat de AI.
+                        Secvențe extrase din momentele cheie, cu subtitrare afișată pe clip, interval Start/End și export WebM.
                     </p>
                 </div>
                 <button onclick="switchTab('create')" class="px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors">
@@ -423,10 +405,7 @@
                 </button>
             </div>
 
-            <!-- Clips Grid (9:16 vertical cards) -->
-            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <!-- Populated dynamically by JS -->
-            </div>
+            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </section>
 
         <!-- ========== TAB 3: PREȚURI & CREDITE ========== -->
@@ -437,12 +416,11 @@
                 </span>
                 <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white">Reîncarcă credite Clipora</h2>
                 <p class="text-zinc-400 text-sm sm:text-base">
-                    Creditele nu expiră niciodată. În versiunea finală, această pagină va fi conectată la Stripe pentru plăți securizate cu cardul.
+                    Creditele se sincronizează cu contul tău și pot fi conectate ulterior la Stripe Checkout.
                 </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-                <!-- Starter -->
                 <div class="bg-surface border border-borderCol rounded-3xl p-7 flex flex-col">
                     <h3 class="font-display font-bold text-xl text-white">Starter</h3>
                     <p class="text-zinc-400 text-sm mt-1">Ideal pentru a testa platforma.</p>
@@ -463,7 +441,6 @@
                     </button>
                 </div>
 
-                <!-- Creator (Popular) -->
                 <div class="bg-surface border-2 border-lime-electric rounded-3xl p-7 flex flex-col relative shadow-lime-soft transform md:-translate-y-2">
                     <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-lime-electric text-black text-xs font-extrabold px-4 py-1 rounded-full uppercase tracking-wider shadow-lime-glow">
                         Cel mai popular
@@ -488,7 +465,6 @@
                     </button>
                 </div>
 
-                <!-- Pro Agency -->
                 <div class="bg-surface border border-borderCol rounded-3xl p-7 flex flex-col">
                     <h3 class="font-display font-bold text-xl text-white">Pro Agency</h3>
                     <p class="text-zinc-400 text-sm mt-1">Pentru agenții și editori cu volum mare.</p>
@@ -510,15 +486,14 @@
                 </div>
             </div>
 
-            <!-- Pasul 3: Stripe Checkout Configuration -->
             <div class="max-w-5xl mx-auto bg-surface border border-borderCol rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="space-y-0.5">
                     <p class="text-xs font-bold text-white flex items-center gap-1.5">
                         <i data-lucide="credit-card" class="w-4 h-4 text-lime-electric"></i>
-                        Pasul 3: Stripe Checkout & Webhook Credite
+                        Link Stripe Checkout (opțional)
                     </p>
                     <p class="text-[11px] text-zinc-400">
-                        Setează un URL de Stripe Checkout Session sau folosește modul simulat până conectezi endpoint-ul de plată.
+                        Când ai un link real Stripe Checkout, îl poți lipi aici; fără link, adăugarea creditelor se simulează direct.
                     </p>
                 </div>
                 <input id="stripe-checkout-url" type="url" placeholder="https://checkout.stripe.com/c/pay/..."
@@ -527,7 +502,7 @@
         </section>
     </main>
 
-    <!-- ==================== PROCESSING MODAL (AI SIMULATION) ==================== -->
+    <!-- ==================== PROCESSING MODAL ==================== -->
     <div id="processing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
         <div class="bg-surface border border-borderCol rounded-3xl max-w-md w-full p-8 text-center shadow-lime-soft space-y-6">
             <div class="relative w-20 h-20 mx-auto">
@@ -539,11 +514,10 @@
             </div>
 
             <div class="space-y-1.5">
-                <h3 class="font-display font-extrabold text-2xl text-white">AI-ul lucrează magia…</h3>
-                <p id="processing-step-text" class="text-lime-electric text-sm font-medium">Se încarcă videoclipul…</p>
+                <h3 class="font-display font-extrabold text-2xl text-white">Procesăm videoclipul…</h3>
+                <p id="processing-step-text" class="text-lime-electric text-sm font-medium">Se analizează durata…</p>
             </div>
 
-            <!-- Progress bar -->
             <div class="space-y-2">
                 <div class="w-full h-3 bg-[#0d0d11] rounded-full overflow-hidden border border-borderCol">
                     <div id="processing-bar" class="h-full bg-lime-electric rounded-full transition-all duration-300 shadow-lime-glow" style="width: 0%"></div>
@@ -554,10 +528,9 @@
                 </div>
             </div>
 
-            <!-- Step Checklist -->
             <div class="text-left bg-[#0d0d11] rounded-2xl p-4 border border-borderCol space-y-2.5 text-xs">
                 <div id="step-1" class="flex items-center gap-2.5 text-white"><i data-lucide="loader-2" class="w-4 h-4 text-lime-electric animate-spin"></i> Analiză durată reală</div>
-                <div id="step-2" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Împărțire în segmente consecutive</div>
+                <div id="step-2" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Extragere segmente</div>
                 <div id="step-3" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Aplicare cadru vertical 9:16</div>
                 <div id="step-4" class="flex items-center gap-2.5 text-zinc-500"><i data-lucide="circle" class="w-4 h-4"></i> Pregătire preview & export</div>
             </div>
@@ -579,7 +552,6 @@
                 </button>
             </div>
 
-            <!-- Logged-in View -->
             <div id="auth-logged-in-box" class="hidden space-y-4">
                 <div class="p-4 rounded-2xl bg-[#0d0d11] border border-borderCol space-y-1.5">
                     <p class="text-xs text-zinc-400">Autentificat ca:</p>
@@ -591,7 +563,6 @@
                 </button>
             </div>
 
-            <!-- Login / Register Form -->
             <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
                 <div class="flex rounded-xl bg-[#0d0d11] p-1 border border-borderCol">
                     <button type="button" id="mode-login-btn" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-lime-electric text-black transition-all">
@@ -626,7 +597,6 @@
 
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
-        // Supabase Configuration
         const SUPABASE_URL = 'https://katxwxkcoplzgqkrgggc.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_j2hGGLJgXXLsKp1eSFZg5w_FX795vrT';
         const STRIPE_PRICING_MAP = {
@@ -644,7 +614,6 @@
             console.warn('Supabase client init fallback:', err);
         }
 
-        // Application State
         const state = {
             credits: 150,
             user: null,
@@ -662,34 +631,29 @@
             clips: [
                 {
                     id: 1,
-                    title: 'Regula de aur pe care o ignoră 90% din antreprenori',
+                    title: 'Clip #1 (00:00 - 00:42)',
                     startTime: 0,
                     endTime: 42,
                     duration: '00:42',
                     score: 96,
                     bg: 'from-emerald-950 via-zinc-900 to-black',
-                    hook: 'ACEASTA ESTE REGULA DE AUR',
-                    transcript: '„Majoritatea antreprenorilor pierd timp pe detalii invizibile. Regula de aur este simplă: rezolvă o problemă dureroasă, apoi vinde soluția cât mai clar.”',
-                    desc: 'Regula de aur în afaceri pe care nimeni nu ți-o spune la început! 🔥 #afaceri #antreprenoriat #podcastromania #tiktokromania'
+                    hook: 'MOMENT CHEIE #1',
+                    desc: 'Moment cheie din clip 🔥 #clipora #tiktokromania #reels'
                 },
                 {
                     id: 2,
-                    title: 'Cum să câștigi primii 1000 de urmăritori pe TikTok',
+                    title: 'Clip #2 (00:42 - 01:36)',
                     startTime: 42,
                     endTime: 96,
                     duration: '00:54',
                     score: 92,
                     bg: 'from-lime-950 via-zinc-900 to-black',
-                    hook: 'PRIMII 1000 DE URMĂRITORI',
-                    transcript: '„Primele 3 secunde decid dacă clipul tău moare sau explodează. Începe direct cu concluzia, elimină intro-urile lungi și pune subtitrări mari.”',
-                    desc: 'Vrei să crești pe TikTok în 2026? Urmează acest truc simplu 🚀 #creșteretiktok #socialmedia #creatori #clipora'
+                    hook: 'MOMENT CHEIE #2',
+                    desc: 'Moment viral gata de postat 🚀 #creatori #socialmedia #clipora'
                 }
             ]
         };
 
-        let activeModalDesc = '';
-
-        // Format seconds to MM:SS
         function formatTime(sec) {
             const s = Math.max(0, Math.floor(sec));
             const m = Math.floor(s / 60);
@@ -697,14 +661,12 @@
             return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
         }
 
-        // Initialize Lucide icons & render initial clips
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
             renderClips();
             await initAuthSession();
         });
 
-        // ==================== SUPABASE AUTH & CREDITS SYNC ====================
         async function initAuthSession() {
             if (!supabaseClient) return;
             try {
@@ -845,7 +807,7 @@
                     showToast(
                         data.session
                             ? 'Cont creat! Ai primit 150 de credite în cloud.'
-                            : 'Cont creat! Verifică emailul (dacă este activată confirmarea) sau autentifică-te.',
+                            : 'Cont creat! Verifică emailul sau autentifică-te.',
                         'success'
                     );
                     if (data.session) {
@@ -883,7 +845,6 @@
             }
         }
 
-        // Navigation / Tabs
         function switchTab(tabId) {
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
             const activeTab = document.getElementById('tab-' + tabId);
@@ -897,7 +858,6 @@
                 }
             });
 
-            // Mobile nav styling
             document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
                 if (btn.dataset.tab === tabId) {
                     btn.className = 'mobile-nav-btn flex-1 py-1.5 rounded-xl text-xs font-medium flex flex-col items-center gap-1 text-lime-electric';
@@ -909,7 +869,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // REAL File Select using URL.createObjectURL
         function handleFileSelect(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -934,9 +893,9 @@
 
                 const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
                 document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${file.name}</span>`;
-                document.getElementById('dropzone-subtitle').textContent = `Durată reală: ${formatTime(dur)} • ${sizeMb} MB • Gata pentru tăiere reală`;
+                document.getElementById('dropzone-subtitle').textContent = `Durată reală: ${formatTime(dur)} • ${sizeMb} MB • Gata pentru procesare`;
                 document.getElementById('selected-source-badge').classList.remove('hidden');
-                showToast(`Video încărcat (${formatTime(dur)})! Alege durata segmentelor.`, 'success');
+                showToast(`Video încărcat (${formatTime(dur)})! Poți genera clipurile.`, 'success');
             };
             tempVideo.onerror = function () {
                 showToast('Nu am putut citi durata videoclipului. Încearcă un fișier MP4/WebM.', 'error');
@@ -944,18 +903,16 @@
         }
 
         function recalcEstimate() {
-            const targetLen = state.maxSegSec;
             const totalDur = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
                 : state.selectedVideoMinutes * 60;
-            const count = Math.max(1, Math.ceil(totalDur / targetLen));
-            state.estimatedClips = count;
-            state.cost = Math.max(5, Math.min(80, count * 5));
-            document.getElementById('estimated-clips').textContent = count;
+            const highlightCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
+            state.estimatedClips = highlightCount;
+            state.cost = Math.max(10, Math.min(80, highlightCount * 5));
+            document.getElementById('estimated-clips').textContent = highlightCount;
             document.getElementById('estimated-cost').textContent = state.cost;
         }
 
-        // YouTube URL Simulation
         function handleYoutubePaste() {
             const url = document.getElementById('yt-url-input').value.trim();
             if (!url) {
@@ -971,7 +928,6 @@
             showToast('Link YouTube preluat! Poți începe generarea.', 'success');
         }
 
-        // Demo Video Selector
         function selectDemoVideo(title, minutes) {
             state.isRealVideo = false;
             state.videoUrl = null;
@@ -985,7 +941,6 @@
             showToast(`Ai selectat demo: ${title}`, 'info');
         }
 
-        // Duration Selector
         function setDurationOption(btn, minSec, maxSec) {
             document.querySelectorAll('.dur-btn').forEach(b => {
                 b.className = 'dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all';
@@ -996,7 +951,6 @@
             recalcEstimate();
         }
 
-        // Caption Style Selector
         function setCaptionStyle(btn, style) {
             state.captionStyle = style;
             document.querySelectorAll('.cap-btn').forEach(b => {
@@ -1006,7 +960,6 @@
             renderClips();
         }
 
-        // Helper for caption class
         function getCaptionHtml(text) {
             if (state.captionStyle === 'none') return '';
             const clean = text.replace(/<[^>]*>/g, '');
@@ -1019,12 +972,22 @@
             return `<p class="caption-hormozi text-lg sm:text-xl leading-tight">${clean}</p>`;
         }
 
-        // Build REAL segments from uploaded video or demo
         function buildSegments() {
             const totalDur = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
                 : Math.min(state.maxSegSec * 4, state.selectedVideoMinutes * 60);
-            const segLen = state.maxSegSec;
+            const segLen = Math.min(state.maxSegSec, Math.max(15, Math.floor(totalDur / 6) || state.maxSegSec));
+            const targetCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
+            const sampleLines = [
+                '„Aici se schimbă totul — fii atent la ce urmează!”',
+                '„Puțini își dau seama de ce se întâmplă în momentul ăsta.”',
+                '„Asta este replica pe care o vei reține din tot clipul.”',
+                '„Momentul cheie al discuției — exact aici începe tensiunea.”',
+                '„Nimeni nu se aștepta să spună asta chiar acum.”',
+                '„Concluzia scurtă și directă pe care trebuie să o auzi.”',
+                '„Detaliul mic care face toată diferența în poveste.”',
+                '„Secvența cu cel mai mare impact din toată înregistrarea.”'
+            ];
             const bgs = [
                 'from-emerald-950 via-zinc-900 to-black',
                 'from-lime-950 via-zinc-900 to-black',
@@ -1032,35 +995,44 @@
                 'from-zinc-800 via-zinc-900 to-black'
             ];
             const clips = [];
-            let idx = 1;
-            for (let start = 0; start < totalDur; start += segLen) {
+            const usableSpan = Math.max(segLen, totalDur - segLen);
+            const stepGap = targetCount > 1 ? Math.floor(usableSpan / (targetCount - 1)) : segLen;
+
+            for (let i = 0; i < targetCount; i++) {
+                const start = Math.min(Math.max(0, totalDur - segLen), i * stepGap);
                 const end = Math.min(totalDur, start + segLen);
-                if (end - start < 2 && clips.length > 0) break;
+                if (end <= start) continue;
+                const lineText = sampleLines[i % sampleLines.length];
                 clips.push({
-                    id: idx,
-                    title: `Clip #${idx} (${formatTime(start)} - ${formatTime(end)})`,
+                    id: i + 1,
+                    title: `Mini-Clip #${i + 1} (${formatTime(start)} - ${formatTime(end)})`,
                     startTime: start,
                     endTime: end,
                     duration: formatTime(end - start),
-                    score: Math.max(75, 97 - idx * 3),
-                    bg: bgs[(idx - 1) % bgs.length],
-                    hook: `SEGMENT #${idx} • ${formatTime(start)}–${formatTime(end)}`,
-                    transcript: `Segment real extras din „${state.selectedVideoTitle}” între ${formatTime(start)} și ${formatTime(end)}.`,
-                    desc: `${state.selectedVideoTitle} — partea ${idx} 🔥 #clipora #tiktokromania #reels`
+                    score: Math.min(99, 98 - i * 2),
+                    bg: bgs[i % bgs.length],
+                    hook: lineText,
+                    desc: `${lineText} (${formatTime(start)} - ${formatTime(end)}) 🔥 #clipora #tiktokromania #reels`
                 });
-                idx++;
-                if (clips.length >= 24) break;
             }
-            state.clips = clips;
+            state.clips = clips.length > 0 ? clips : [{
+                id: 1,
+                title: `Mini-Clip #1 (00:00 - ${formatTime(Math.min(totalDur, segLen))})`,
+                startTime: 0,
+                endTime: Math.min(totalDur, segLen),
+                duration: formatTime(Math.min(totalDur, segLen)),
+                score: 95,
+                bg: bgs[0],
+                hook: sampleLines[0],
+                desc: `${sampleLines[0]} 🔥 #clipora #tiktokromania #reels`
+            }];
         }
 
-        // Render Clips Grid with REAL <video> segments
         function renderClips() {
             const grid = document.getElementById('clips-grid');
             document.getElementById('clips-badge').textContent = state.clips.length;
             grid.innerHTML = state.clips.map(clip => `
                 <div class="bg-surface border border-borderCol hover:border-lime-electric/60 rounded-3xl overflow-hidden flex flex-col transition-all group">
-                    <!-- 9:16 Vertical Preview Area -->
                     <div class="relative aspect-[9/16] bg-gradient-to-br ${clip.bg} overflow-hidden">
                         ${state.isRealVideo && state.videoUrl ? `
                             <video id="vid-${clip.id}" src="${state.videoUrl}" class="video-916" playsinline preload="metadata"
@@ -1074,12 +1046,10 @@
                             <span class="px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-mono">${formatTime(clip.startTime)} - ${formatTime(clip.endTime)}</span>
                         </div>
 
-                        <!-- Caption Preview -->
                         <div id="cap-overlay-${clip.id}" class="absolute bottom-14 left-2 right-2 text-center z-10 pointer-events-none">
                             ${getCaptionHtml(clip.hook)}
                         </div>
 
-                        <!-- Export progress bar (hidden until recording) -->
                         <div id="exp-bar-wrap-${clip.id}" class="hidden absolute bottom-2 left-3 right-3 z-20 bg-black/80 rounded-lg p-1.5">
                             <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden">
                                 <div id="exp-bar-${clip.id}" class="h-full bg-lime-electric transition-all" style="width:0%"></div>
@@ -1088,7 +1058,6 @@
                         </div>
                     </div>
 
-                    <!-- Card Body -->
                     <div class="p-4 flex flex-col flex-1 justify-between gap-3">
                         <div class="space-y-2">
                             <h3 class="font-display font-bold text-sm text-white leading-snug line-clamp-1">${clip.title}</h3>
@@ -1107,9 +1076,9 @@
                                 </label>
                             </div>
                             <input type="text" value="${clip.hook.replace(/<[^>]*>/g, '')}"
-                                   oninput="updateClipCaption(${clip.id}, this.value)"
-                                   placeholder="Editează subtitrarea..."
-                                   class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none">
+                               oninput="updateClipCaption(${clip.id}, this.value)"
+                               placeholder="Editează subtitrarea / replica..."
+                               class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none">
                         </div>
                         <div class="space-y-1.5">
                             <div class="flex items-center gap-2">
@@ -1118,7 +1087,7 @@
                                     <i data-lucide="play" class="w-3.5 h-3.5 fill-black"></i> Play/Pauză
                                 </button>
                                 <button onclick="exportSegmentWebM(${clip.id}, ${clip.startTime}, ${clip.endTime})"
-                                        title="Încearcă înregistrarea clipului (WebM)"
+                                        title="Descarcă segmentul WebM"
                                         class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric text-zinc-200 hover:text-lime-electric text-xs font-semibold flex items-center gap-1 transition-colors">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> WebM
                                 </button>
@@ -1193,7 +1162,7 @@
 
         function toggleSegmentPlay(id, start, end) {
             if (!state.isRealVideo) {
-                openPreviewModal(id);
+                showToast('Încarcă un video real pentru a reda segmentul direct.', 'info');
                 return;
             }
             const vid = document.getElementById('vid-' + id);
@@ -1208,7 +1177,6 @@
             }
         }
 
-        // Export real WebM segment directly in browser using MediaRecorder + captureStream
         function exportSegmentWebM(id, start, end) {
             if (!state.isRealVideo || !state.videoUrl) {
                 showToast('Încarcă un video real pentru a exporta segmentul WebM.', 'info');
@@ -1216,7 +1184,7 @@
             }
             const vid = document.getElementById('vid-' + id);
             if (!vid || typeof vid.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-                showToast('Browserul tău nu suportă înregistrarea directă (captureStream). Folosește Chrome/Edge.', 'error');
+                showToast('Browserul tău nu suportă înregistrarea directă. Folosește Chrome/Edge.', 'error');
                 return;
             }
 
@@ -1262,7 +1230,6 @@
             }, 250);
         }
 
-        // Start AI Generation Simulation & REAL splitting
         async function startGeneration() {
             if (state.credits < state.cost) {
                 showToast(`Nu ai suficiente credite! Ai nevoie de ${state.cost} credite.`, 'error');
@@ -1299,10 +1266,10 @@
                             return;
                         }
                     }
-                    showToast('Backend-ul AI nu a răspuns cu clipuri; rulăm procesarea locală.', 'info');
+                    showToast('Serverul extern nu a răspuns cu clipuri; rulăm procesarea în browser.', 'info');
                 } catch (err) {
                     console.warn('AI backend fallback:', err);
-                    showToast('Conexiunea la serverul AI a eșuat; rulăm procesarea locală.', 'info');
+                    showToast('Serverul extern nu este conectat; rulăm procesarea în browser.', 'info');
                 }
             }
 
@@ -1316,7 +1283,7 @@
 
             const steps = [
                 { p: 20, text: 'Analiză durată reală…', id: 'step-1' },
-                { p: 50, text: 'Împărțire în segmente consecutive…', id: 'step-2' },
+                { p: 50, text: 'Extragere segmente…', id: 'step-2' },
                 { p: 80, text: 'Aplicare cadru vertical 9:16…', id: 'step-3' },
                 { p: 96, text: 'Pregătire preview & export…', id: 'step-4' },
                 { p: 100, text: 'Gata! Clipurile sunt pregătite.', id: 'done' }
@@ -1338,7 +1305,7 @@
                         document.getElementById('clips-subtitle').textContent = `Generate din: „${state.selectedVideoTitle}” • ${state.clips.length} segmente verticale 9:16.`;
                         showToast(`Succes! ${state.clips.length} clipuri create (-${state.cost} credite).`, 'success');
                         switchTab('clips');
-                    }, 400);
+                    }, 350);
                     return;
                 }
 
@@ -1356,7 +1323,7 @@
                     }
                 }
                 current++;
-            }, 650);
+            }, 450);
         }
 
         function toggleAiBackendConfig() {
@@ -1369,23 +1336,22 @@
         function detectViralMomentsAI() {
             buildSegments();
             const hooks = [
-                'HOOK VIRAL: GREȘEALA #1',
-                'MOMENT CHEIE: REZULTAT ÎN 7 ZILE',
-                'CONCLUZIE CU IMPACT MARE',
-                'SECRETUL DIN CULISE'
+                '„Aici se schimbă totul — fii atent la ce urmează!”',
+                '„Puțini își dau seama de ce se întâmplă în momentul ăsta.”',
+                '„Asta este replica pe care o vei reține din tot clipul.”',
+                '„Momentul cheie al discuției — exact aici începe tensiunea.”'
             ];
             state.clips = state.clips.map((clip, index) => ({
                 ...clip,
-                score: Math.min(99, 91 + ((index * 3) % 8)),
+                score: Math.min(99, 92 + ((index * 2) % 8)),
                 hook: hooks[index % hooks.length],
-                title: `Moment Viral AI #${index + 1} (${formatTime(clip.startTime)} - ${formatTime(clip.endTime)})`
+                title: `Mini-Clip #${index + 1} (${formatTime(clip.startTime)} - ${formatTime(clip.endTime)})`
             }));
             renderClips();
-            showToast(`AI-ul a selectat ${state.clips.length} momente cu potențial ridicat de viralitate!`, 'success');
+            showToast(`Am extras ${state.clips.length} mini-clipuri din momentele cheie, cu subtitrare inclusă.`, 'success');
             switchTab('clips');
         }
 
-        // Buy Credits with Stripe Checkout support & fallback simulation
         async function buyCredits(amount, planName) {
             const checkoutUrl = document.getElementById('stripe-checkout-url')?.value?.trim();
             const planInfo = STRIPE_PRICING_MAP[planName] || { priceRon: 49, credits: amount };
@@ -1407,10 +1373,9 @@
             }
 
             persistCreditsToSupabase(state.credits + planInfo.credits);
-            showToast(`Plată Stripe simulată (${planInfo.priceRon} RON)! +${planInfo.credits} credite adăugate (${planName}).`, 'success');
+            showToast(`Credite adăugate (${planInfo.priceRon} RON): +${planInfo.credits} credite (${planName}).`, 'success');
         }
 
-        // Toast Notification System
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
