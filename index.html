@@ -1534,11 +1534,27 @@
                                         class="flex-1 py-2 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black text-xs font-extrabold flex items-center justify-center gap-1 transition-colors">
                                     <i data-lucide="play" class="w-3.5 h-3.5 fill-black"></i> Play/Pauză
                                 </button>
-                                <button onclick="exportSegmentWebM(${clip.id}, ${clip.startTime}, ${clip.endTime})"
-                                        title="${isClipPaidWithCredits(clip.id) ? 'Descarcă segmentul WebM (deblocat)' : 'Plătește 1 credit și descarcă WebM fără reclamă clipora.ro'}"
-                                        class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-borderCol hover:border-lime-electric text-zinc-200 hover:text-lime-electric text-xs font-semibold flex items-center gap-1 transition-colors">
-                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> ${isClipPaidWithCredits(clip.id) ? 'WebM' : '1 Cr • WebM'}
-                                </button>
+                                ${isClipPaidWithCredits(clip.id) ? `
+                                    <button onclick="exportSegmentWebM(${clip.id}, ${clip.startTime}, ${clip.endTime})"
+                                            title="Descarcă segmentul WebM fără clipora.ro"
+                                            class="px-3 py-2 rounded-xl bg-lime-electric/15 border border-lime-electric text-lime-electric hover:bg-lime-electric hover:text-black text-xs font-bold flex items-center gap-1 transition-colors">
+                                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Descarcă WebM
+                                    </button>
+                                ` : `
+                                    <button onclick="payForClipCredit(${clip.id})"
+                                            title="Plătește 1 credit pentru a scoate clipora.ro și a debloca descărcarea"
+                                            class="px-3 py-2 rounded-xl bg-[#0d0d11] border border-lime-electric/60 hover:bg-lime-electric text-lime-electric hover:text-black text-xs font-bold flex items-center gap-1 transition-colors">
+                                        <i data-lucide="zap" class="w-3.5 h-3.5"></i> Plătește (1 Cr)
+                                    </button>
+                                    <button type="button"
+                                            disabled
+                                            aria-disabled="true"
+                                            onclick="handleLockedWebMDownload(${clip.id})"
+                                            title="Plătește clipul (1 credit) înainte de a descărca"
+                                            class="px-2.5 py-2 rounded-xl bg-[#0d0d11]/60 border border-zinc-800 text-zinc-500 text-xs font-semibold flex items-center gap-1 cursor-not-allowed opacity-60">
+                                        <i data-lucide="lock" class="w-3.5 h-3.5"></i> WebM
+                                    </button>
+                                `}
                             </div>
                             <button onclick="copyClipDescription(${clip.id})"
                                     class="w-full py-1.5 rounded-xl bg-[#0d0d11] hover:bg-surfaceHover border border-borderCol text-[11px] font-semibold text-zinc-300 hover:text-lime-electric flex items-center justify-center gap-1.5 transition-colors">
@@ -1647,14 +1663,45 @@
             }
         }
 
-        function exportSegmentWebM(id, start, end) {
-            if (!state.isRealVideo || !state.videoUrl) {
-                showToast('Încarcă un video real pentru a exporta și descărca segmentul WebM (1 credit / clip).', 'info');
+        async function payForClipCredit(id) {
+            const numericId = Number(id);
+            if (isClipPaidWithCredits(numericId)) {
+                showToast(`Clipul #${numericId} este deja plătit! Poți apăsa pe „Descarcă WebM”.`, 'info');
+                return;
+            }
+            if (!state.user) {
+                showToast('Autentifică-te sau creează un cont (maxim 4 credite gratuite) pentru a plăti clipul.', 'info');
+                openAuthModal();
                 return;
             }
             if (state.credits < CREDIT_PER_DOWNLOADED_CLIP) {
-                showToast('Ai nevoie de 1 credit pentru a descărca acest clip!', 'error');
+                showToast('Nu ai destule credite (1 credit = 1 clip). Poți cumpăra un pachet de credite.', 'error');
                 switchTab('pricing');
+                return;
+            }
+
+            if (!Array.isArray(state.paidClipIds)) state.paidClipIds = [];
+            if (!state.paidClipIds.includes(numericId)) {
+                state.paidClipIds.push(numericId);
+            }
+            const nextCredits = Math.max(0, (parseInt(state.credits, 10) || 0) - CREDIT_PER_DOWNLOADED_CLIP);
+            await persistCreditsToSupabase(nextCredits);
+            renderClips();
+            enforcePromoWatermarkGuard();
+            showToast(`Clipul #${numericId} a fost plătit (1 credit). Reclama clipora.ro a dispărut și descărcarea WebM este deblocată!`, 'success');
+        }
+
+        function handleLockedWebMDownload(id) {
+            showToast(`Plătește mai întâi clipul #${id} (1 credit) apăsând „Plătește (1 Cr)” pentru a debloca descărcarea WebM.`, 'error');
+        }
+
+        function exportSegmentWebM(id, start, end) {
+            if (!isClipPaidWithCredits(id)) {
+                handleLockedWebMDownload(id);
+                return;
+            }
+            if (!state.isRealVideo || !state.videoUrl) {
+                showToast('Încarcă un video real pentru a exporta și descărca segmentul WebM.', 'info');
                 return;
             }
             const vid = document.getElementById('vid-' + id);
@@ -1770,6 +1817,30 @@
                 }
             };
 
+            recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+            recorder.onstop = () => {
+                stopCanvasLoop();
+                wrap.classList.add('hidden');
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = `clipora-9x16-segment-${id}.webm`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+
+                renderClips();
+                enforcePromoWatermarkGuard();
+                showToast(
+                    alreadyPaid
+                        ? `Clip #${id} descărcat în format 9:16 fără clipora.ro!`
+                        : `Clip #${id} descărcat în format 9:16. Apasă „Plătește (1 Cr)” pentru a scoate clipora.ro.`,
+                    'success'
+                );
+            };
+
             let creditChargedForThisExport = false;
 
             recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
@@ -1795,6 +1866,8 @@
                     }
                     state.credits = Math.max(0, (parseInt(state.credits, 10) || 0) - CREDIT_PER_DOWNLOADED_CLIP);
                     updateCreditsUI();
+                    renderClips();
+                    enforcePromoWatermarkGuard();
                     await persistCreditsToSupabase(state.credits);
                     renderClips();
                     enforcePromoWatermarkGuard();
@@ -1810,6 +1883,9 @@
             vid.muted = false;
             vid.play();
             recorder.start();
+
+            const activeClipObj = state.clips.find(c => Number(c.id) === Number(id));
+            const exportTitleText = String(activeClipObj?.hook || '').replace(/<[^>]*>/g, '').trim();
 
             if (renderCanvas && renderCtx) {
                 const drawVerticalFrame = () => {
@@ -1838,6 +1914,51 @@
                         }
 
                         renderCtx.drawImage(vid, offsetX, offsetY, drawW, drawH);
+
+                        // Afișăm titlul/replica pe cadrul exportat doar în primele 5 secunde ale segmentului
+                        const elapsedInSegment = Math.max(0, (Number(vid.currentTime) || start) - start);
+                        if (exportTitleText && elapsedInSegment <= 5) {
+                            renderCtx.save();
+                            const maxTextWidth = renderCanvas.width - 64;
+                            renderCtx.font = '800 28px "Space Grotesk", sans-serif';
+                            renderCtx.textAlign = 'center';
+                            renderCtx.textBaseline = 'middle';
+
+                            // Împărțim textul pe maximum 2 rânduri ca să încapă curat pe 9:16
+                            const words = exportTitleText.split(/\s+/);
+                            const lines = [];
+                            let currentLine = '';
+                            for (const word of words) {
+                                const testLine = currentLine ? `${currentLine} ${word}` : word;
+                                if (renderCtx.measureText(testLine).width <= maxTextWidth || !currentLine) {
+                                    currentLine = testLine;
+                                } else {
+                                    lines.push(currentLine);
+                                    currentLine = word;
+                                    if (lines.length === 2) break;
+                                }
+                            }
+                            if (currentLine && lines.length < 2) {
+                                lines.push(currentLine);
+                            }
+
+                            const lineHeight = 36;
+                            const blockHeight = lines.length * lineHeight + 18;
+                            const blockY = renderCanvas.height - 170;
+
+                            renderCtx.fillStyle = 'rgba(9, 9, 11, 0.72)';
+                            renderCtx.fillRect(24, blockY - blockHeight / 2, renderCanvas.width - 48, blockHeight);
+
+                            lines.forEach((lineStr, lineIdx) => {
+                                const yPos = blockY - ((lines.length - 1) * lineHeight) / 2 + lineIdx * lineHeight;
+                                renderCtx.lineWidth = 5;
+                                renderCtx.strokeStyle = '#000000';
+                                renderCtx.strokeText(lineStr, renderCanvas.width / 2, yPos);
+                                renderCtx.fillStyle = '#facc15';
+                                renderCtx.fillText(lineStr, renderCanvas.width / 2, yPos);
+                            });
+                            renderCtx.restore();
+                        }
 
                         const clipStillUnpaid = !isClipPaidWithCredits(id) && !alreadyPaid;
                         if (clipStillUnpaid) {
