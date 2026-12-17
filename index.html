@@ -264,9 +264,22 @@
                                 <input id="yt-url-input" type="text" placeholder="https://www.youtube.com/watch?v=..."
                                        class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition-colors">
                             </div>
-                            <button onclick="handleYoutubePaste()" class="px-5 py-3 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-sm font-semibold text-white transition-colors whitespace-nowrap">
+                            <button type="button" onclick="handleYoutubePaste()" class="px-5 py-3 rounded-xl bg-surfaceHover hover:bg-zinc-800 border border-borderCol text-sm font-semibold text-white transition-colors whitespace-nowrap">
                                 Preia Video
                             </button>
+                        </div>
+
+                        <div id="yt-embed-preview" class="hidden mt-4 rounded-2xl overflow-hidden border border-borderCol bg-[#0d0d11] space-y-2 p-3">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span id="yt-embed-title" class="font-bold text-lime-electric truncate">Previzualizare link YouTube</span>
+                                <span class="text-[11px] text-zinc-400 shrink-0">Link încărcat</span>
+                            </div>
+                            <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+                                <iframe id="yt-embed-frame" class="w-full h-full" src="" title="YouTube video preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                            <p class="text-[11px] text-zinc-400">
+                                Notă: din cauza restricțiilor de securitate (CORS) ale YouTube în browser, tăierea și exportul WebM direct din fișier funcționează pe fișiere video încărcate din calculator; din link poți genera faze, replici și descrieri cu AI.
+                            </p>
                         </div>
 
                         <div class="mt-6 pt-5 border-t border-borderCol">
@@ -301,52 +314,141 @@
                         <!-- Prompt / Context al videoclipului (opțional) -->
                         <div class="mt-6 pt-5 border-t border-borderCol space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <label for="video-prompt-input" class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                                <i data-lucide="message-square-text" class="w-3.5 h-3.5 text-lime-electric"></i>
-                                Prompt / Context al videoclipului (opțional)
+                            <label class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-lime-electric"></i>
+                                Lungimea fiecărui mini-clip (secunde)
                             </label>
-                            <button type="button" onclick="generateAiCaptionsFromPrompt()"
-                                    class="px-4 py-2.5 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black text-xs sm:text-sm font-display font-extrabold shadow-lime-glow transition-all flex items-center justify-center gap-2 shrink-0">
-                                <i data-lucide="sparkles" class="w-4 h-4 fill-black"></i>
-                                Găsește fazele cu AI
+                            <span id="selected-duration-badge" class="text-[11px] font-mono text-lime-electric bg-lime-electric/10 px-2.5 py-0.5 rounded-full">
+                                30s – 60s
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <button type="button" onclick="setDurationOption(this, 15, 30)"
+                                    class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
+                                15–30 sec
+                            </button>
+                            <button type="button" onclick="setDurationOption(this, 30, 60)"
+                                    class="dur-btn active py-2.5 px-2 rounded-xl text-xs font-semibold border border-lime-electric bg-lime-electric/10 text-lime-electric transition-all">
+                                30–60 sec
+                            </button>
+                            <button type="button" onclick="setDurationOption(this, 45, 90)"
+                                    class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
+                                45–90 sec
+                            </button>
+                            <button type="button" onclick="setDurationOption(this, 60, 120)"
+                                    class="dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all">
+                                60–120 sec
                             </button>
                         </div>
-                        <textarea id="video-prompt-input" rows="2"
-                                  oninput="handleVideoPromptChange(event)"
-                                  placeholder="Ex: Două concurente intră într-un bunker pentru 15.600€ — scoate momentele tensionate, glumele și deciziile cheie..."
-                                  class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition-colors resize-none"></textarea>
-                        <div id="ai-captions-preview-box" class="hidden mt-2 p-3.5 rounded-xl bg-[#0d0d11] border border-lime-electric/40 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                            <label class="bg-[#0d0d11] border border-borderCol rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                                <span class="text-zinc-400">Minim (sec):</span>
+                                <input id="custom-min-sec-input" type="number" min="10" max="180" value="30"
+                                       onchange="setCustomDurationRange()"
+                                       class="w-14 bg-transparent text-lime-electric font-mono font-bold text-right outline-none">
+                            </label>
+                            <label class="bg-[#0d0d11] border border-borderCol rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                                <span class="text-zinc-400">Maxim (sec):</span>
+                                <input id="custom-max-sec-input" type="number" min="15" max="240" value="60"
+                                       onchange="setCustomDurationRange()"
+                                       class="w-14 bg-transparent text-lime-electric font-mono font-bold text-right outline-none">
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-zinc-400 bg-[#0d0d11] border border-borderCol rounded-xl px-3 py-2">
+                            <span>Faze estimate TikTok: <strong id="estimated-clips" class="text-lime-electric font-mono">4</strong></span>
+                            <span>Cost maxim descărcare: <strong id="estimated-cost" class="text-white font-mono">4</strong> Cr</span>
+                        </div>
+                    </div>
+
+                    <!-- Prompt / Context al videoclipului (opțional) -->
+                        <div class="mt-6 pt-5 border-t border-borderCol space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-lime-electric flex items-center gap-1.5">
-                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Faze decupate & subtitrări generate (titlul apare în primele 5s)
-                                </span>
-                                <button type="button" onclick="switchTab('clips')" class="px-3 py-1.5 rounded-lg bg-lime-electric/15 hover:bg-lime-electric text-lime-electric hover:text-black border border-lime-electric/40 text-xs font-extrabold transition-colors">
-                                    Vezi & redă în Clipurile mele →
+                                <label for="video-prompt-input" class="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                                    <i data-lucide="message-square-text" class="w-3.5 h-3.5 text-lime-electric"></i>
+                                    Prompt / Context al videoclipului (opțional)
+                                </label>
+                                <button type="button" onclick="generateAiCaptionsFromPrompt()"
+                                        class="px-4 py-2 rounded-xl bg-lime-electric hover:bg-[#c5ff66] text-black font-display font-extrabold text-xs shadow-lime-glow flex items-center gap-1.5 transition-all">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    Găsește fazele cu AI
                                 </button>
                             </div>
-                            <div id="ai-captions-preview-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+                            <textarea id="video-prompt-input" rows="2" oninput="handleVideoPromptChange(event)"
+                                      placeholder="Ex: Două concurente intră într-un bunker pentru 15.800€ — scoate momentele tensionate, glumele și deciziile cheie..."
+                                      class="w-full bg-[#0d0d11] border border-borderCol focus:border-lime-electric rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition-colors resize-none"></textarea>
+
+                            <div id="ai-captions-preview-box" class="hidden bg-[#0d0d11] border border-borderCol rounded-2xl p-3 space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-lime-electric flex items-center gap-1.5">
+                                        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                                        Subtitrări & faze generate
+                                    </span>
+                                    <span class="text-[10px] text-zinc-400">Titlu: 0s–5s</span>
+                                </div>
+                                <div id="ai-captions-preview-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Configurare rapidă & Preview (5 cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-surface border border-borderCol rounded-3xl p-6 space-y-5">
+                        <h2 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-lime-electric text-black text-xs font-extrabold flex items-center justify-center">2</span>
+                            Stil subtitrări & export 9:16
+                        </h2>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="setCaptionStyle(this, 'tiktok')"
+                                    class="cap-btn active p-3 rounded-xl border border-lime-electric bg-lime-electric/10 text-left transition-all">
+                                <p class="text-xs font-extrabold text-lime-electric">TikTok Lime</p>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">Contrast mare, dinamic</p>
+                            </button>
+                            <button type="button" onclick="setCaptionStyle(this, 'hormozi')"
+                                    class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
+                                <p class="text-xs font-extrabold text-yellow-400">Hormozi Bold</p>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">Majuscule & contur negru</p>
+                            </button>
+                            <button type="button" onclick="setCaptionStyle(this, 'minimal')"
+                                    class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
+                                <p class="text-xs font-extrabold text-white">Minimal Clean</p>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">Subtil, modern, curat</p>
+                            </button>
+                            <button type="button" onclick="setCaptionStyle(this, 'none')"
+                                    class="cap-btn p-3 rounded-xl border border-borderCol bg-[#0d0d11] hover:border-zinc-600 text-left transition-all">
+                                <p class="text-xs font-extrabold text-zinc-300">Fără subtitrare</p>
+                                <p class="text-[11px] text-zinc-400 mt-0.5">Doar cadru video curat</p>
+                            </button>
+                        </div>
+
+                        <div class="pt-3 border-t border-borderCol space-y-2.5 text-xs text-zinc-400">
+                            <p class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric shrink-0"></i> Titlul / replica apare pe ecran în primele 5 secunde.</p>
+                            <p class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric shrink-0"></i> Plata este 1 credit / clip descărcat; fără plată apare <span class="text-lime-electric font-semibold">clipora.ro</span>.</p>
+                            <p class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-lime-electric shrink-0"></i> Export direct WebM vertical 9:16 cu audio sincronizat.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ========== TAB 2: CLIPURILE MELE / REZULTATE ========== -->
+        <!-- ========== TAB 2: CLIPURILE MELE ========== -->
         <section id="tab-clips" class="tab-section hidden space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Mini-clipurile tale generate</h2>
-                    <p id="clips-subtitle" class="text-zinc-400 text-sm mt-1">
-                        1 credit = 1 clip descărcat WebM. Redarea și editarea subtitrărilor sunt gratuite; creditul se consumă la descărcarea clipului.
+                    <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-white">Clipurile mele generate</h2>
+                    <p class="text-zinc-400 text-sm mt-1">
+                        Ajustează intervalul Start/End, editează replica, plătește 1 credit pentru a scoate <span class="text-lime-electric font-semibold">clipora.ro</span> și descarcă în format 9:16.
                     </p>
                 </div>
-                <button onclick="switchTab('create')" class="px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors">
+                <button type="button" onclick="switchTab('create')"
+                        class="px-4 py-2.5 rounded-xl bg-surface hover:bg-surfaceHover border border-borderCol text-xs font-bold text-white flex items-center gap-2 self-start sm:self-auto transition-colors">
                     <i data-lucide="plus" class="w-4 h-4 text-lime-electric"></i>
-                    Videoclip nou
+                    Video nou / Setări
                 </button>
             </div>
 
-            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+            <div id="clips-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
         </section>
 
         <!-- ========== TAB 3: PREȚURI & CREDITE ========== -->
@@ -578,6 +680,7 @@
             videoUrl: null,
             videoDurationSec: 0,
             isRealVideo: false,
+            youtubeId: null,
             minSegSec: 30,
             maxSegSec: 60,
             cost: 4,
@@ -864,8 +967,17 @@
 
             if (activeTab === 'clips') {
                 renderClips();
+                enforcePromoWatermarkGuard();
             }
             lucide.createIcons();
+        }
+
+        function toggleAiBackendConfig() {
+            const toggle = document.getElementById('ai-backend-toggle');
+            const panel = document.getElementById('ai-backend-config');
+            if (toggle && panel) {
+                panel.classList.toggle('hidden', !toggle.checked);
+            }
         }
 
         function handleFileSelect(event) {
@@ -875,64 +987,157 @@
             if (state.videoUrl && state.videoUrl.startsWith('blob:')) {
                 try {
                     URL.revokeObjectURL(state.videoUrl);
-                } catch (err) {
-                    console.warn('Could not revoke previous object URL:', err);
+                } catch (_err) {
+                    // Ignorăm erorile la eliberarea URL-ului anterior
                 }
             }
 
-            const objectUrl = URL.createObjectURL(file);
-            state.videoUrl = objectUrl;
+            const blobUrl = URL.createObjectURL(file);
+            state.videoUrl = blobUrl;
             state.isRealVideo = true;
-            state.selectedVideoTitle = file.name.replace(/\.[^/.]+$/, '') || 'Video Încărcat';
+            state.youtubeId = null;
+            state.selectedVideoTitle = file.name || 'Videoclip local';
+
+            const embedBox = document.getElementById('yt-embed-preview');
+            const embedFrame = document.getElementById('yt-embed-frame');
+            if (embedFrame) embedFrame.src = '';
+            if (embedBox) embedBox.classList.add('hidden');
+
+            document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${state.selectedVideoTitle}</span>`;
+            document.getElementById('dropzone-subtitle').textContent = 'Se detectează durata fișierului video...';
+            document.getElementById('selected-source-badge').classList.remove('hidden');
 
             const probeVideo = document.createElement('video');
             probeVideo.preload = 'metadata';
-            probeVideo.src = objectUrl;
+            probeVideo.src = blobUrl;
             probeVideo.onloadedmetadata = () => {
-                const dur = Number.isFinite(probeVideo.duration) && probeVideo.duration > 0 ? Math.floor(probeVideo.duration) : 120;
-                state.videoDurationSec = dur;
-                state.selectedVideoMinutes = Math.max(1, Math.round(dur / 60));
+                const durSec = Number.isFinite(probeVideo.duration) && probeVideo.duration > 0
+                    ? Math.floor(probeVideo.duration)
+                    : 600;
+                state.videoDurationSec = durSec;
+                state.selectedVideoMinutes = Math.max(1, Math.round(durSec / 60));
                 recalcEstimate();
-                document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${file.name}</span>`;
-                document.getElementById('dropzone-subtitle').textContent = `Fișier local (${formatTime(dur)}) • Mod Video Real 9:16 activ`;
-                document.getElementById('selected-source-badge').classList.remove('hidden');
-                showToast(`Videoclip încărcat: ${file.name} (${formatTime(dur)}).`, 'success');
+                document.getElementById('dropzone-subtitle').textContent =
+                    `Fișier local (${formatTime(durSec)}) • Format vertical 9:16 activ`;
+                showToast(`Videoclip încărcat (${formatTime(durSec)}). Poți apăsa „Găsește fazele cu AI”.`, 'success');
+            };
+            probeVideo.onerror = () => {
+                state.videoDurationSec = 600;
+                state.selectedVideoMinutes = 10;
+                recalcEstimate();
+                document.getElementById('dropzone-subtitle').textContent = 'Fișier local încărcat • Format vertical 9:16 activ';
             };
         }
 
         function recalcEstimate() {
-            const totalDur = state.isRealVideo && state.videoDurationSec > 0
+            const totalDurSec = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
-                : state.selectedVideoMinutes * 60;
-            const highlightCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
-            state.estimatedClips = highlightCount;
-            state.cost = highlightCount * CREDIT_PER_DOWNLOADED_CLIP;
+                : Math.max(60, (Number(state.selectedVideoMinutes) || 12) * 60);
 
-            const clipsEl = document.getElementById('estimated-clips');
+            const minLen = Math.max(10, Number(state.minSegSec) || 30);
+            const maxLen = Math.max(minLen, Number(state.maxSegSec) || 60);
+            const avgLen = Math.max(10, Math.round((minLen + maxLen) / 2));
+
+            const rawCount = Math.floor(totalDurSec / avgLen);
+            const maxAllowedForDuration = totalDurSec >= 1800 ? 20 : 12;
+            const estimated = Math.min(maxAllowedForDuration, Math.max(1, rawCount));
+
+            state.estimatedClips = estimated;
+            state.cost = estimated * CREDIT_PER_DOWNLOADED_CLIP;
+
+            const badgeEl = document.getElementById('selected-duration-badge');
+            const estEl = document.getElementById('estimated-clips');
             const costEl = document.getElementById('estimated-cost');
-            if (clipsEl) clipsEl.textContent = String(highlightCount);
+
+            if (badgeEl) badgeEl.textContent = `${minLen}s – ${maxLen}s`;
+            if (estEl) estEl.textContent = String(estimated);
             if (costEl) costEl.textContent = String(state.cost);
         }
 
-        function handleYoutubePaste() {
-            const url = document.getElementById('yt-url-input').value.trim();
+        function extractYoutubeVideoId(rawUrl) {
+            try {
+                const parsed = new URL(rawUrl);
+                if (parsed.hostname.includes('youtu.be')) {
+                    const id = parsed.pathname.replace(/^\/+/, '').split('/')[0];
+                    return id || null;
+                }
+                if (parsed.hostname.includes('youtube.com')) {
+                    if (parsed.searchParams.get('v')) {
+                        return parsed.searchParams.get('v');
+                    }
+                    const parts = parsed.pathname.split('/').filter(Boolean);
+                    const markerIdx = parts.findIndex(p => p === 'embed' || p === 'shorts' || p === 'live' || p === 'v');
+                    if (markerIdx !== -1 && parts[markerIdx + 1]) {
+                        return parts[markerIdx + 1];
+                    }
+                }
+            } catch (_err) {
+                const match = String(rawUrl || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+                if (match && match[1]) return match[1];
+            }
+            return null;
+        }
+
+        async function handleYoutubePaste() {
+            const url = (document.getElementById('yt-url-input')?.value || '').trim();
             if (!url) {
                 showToast('Te rugăm să lipești un link de YouTube valid.', 'error');
                 return;
             }
-            state.selectedVideoTitle = 'Video YouTube Importat';
+
+            const ytId = extractYoutubeVideoId(url);
+            if (!ytId) {
+                showToast('Linkul introdus nu pare să fie un link YouTube valid.', 'error');
+                return;
+            }
+
+            state.youtubeId = ytId;
+            state.isRealVideo = false;
+            state.videoUrl = null;
+            state.selectedVideoTitle = `Video YouTube (${ytId})`;
             state.cost = state.estimatedClips * CREDIT_PER_DOWNLOADED_CLIP;
-            document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">Video YouTube preluat cu succes</span>`;
-            document.getElementById('dropzone-subtitle').textContent = url.length > 50 ? url.substring(0, 50) + '…' : url;
+
+            const embedBox = document.getElementById('yt-embed-preview');
+            const embedFrame = document.getElementById('yt-embed-frame');
+            const embedTitle = document.getElementById('yt-embed-title');
+            if (embedFrame) {
+                embedFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(ytId)}`;
+            }
+            if (embedBox) {
+                embedBox.classList.remove('hidden');
+            }
+
+            try {
+                const oembedRes = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
+                if (oembedRes.ok) {
+                    const oembedData = await oembedRes.json();
+                    if (oembedData?.title) {
+                        state.selectedVideoTitle = String(oembedData.title).trim();
+                        if (embedTitle) {
+                            embedTitle.textContent = state.selectedVideoTitle;
+                        }
+                    }
+                }
+            } catch (_oembedErr) {
+                // Ignorăm dacă oEmbed este blocat de rețea
+            }
+
+            document.getElementById('dropzone-title').innerHTML = `<span class="text-lime-electric font-bold">${state.selectedVideoTitle}</span>`;
+            document.getElementById('dropzone-subtitle').textContent = url.length > 55 ? url.substring(0, 55) + '…' : url;
             document.getElementById('selected-source-badge').classList.remove('hidden');
             const costEl = document.getElementById('estimated-cost');
             if (costEl) costEl.textContent = String(state.cost);
-            showToast('Link YouTube preluat! Poți începe generarea.', 'success');
+            showToast('Link YouTube preluat! Poți apăsa „Găsește fazele cu AI”.', 'success');
         }
 
         function selectDemoVideo(title, minutes) {
             state.isRealVideo = false;
             state.videoUrl = null;
+            state.youtubeId = null;
+            const embedBox = document.getElementById('yt-embed-preview');
+            const embedFrame = document.getElementById('yt-embed-frame');
+            if (embedFrame) embedFrame.src = '';
+            if (embedBox) embedBox.classList.add('hidden');
             state.selectedVideoTitle = title;
             state.selectedVideoMinutes = minutes;
             state.videoDurationSec = minutes * 60;
@@ -947,9 +1152,34 @@
             document.querySelectorAll('.dur-btn').forEach(b => {
                 b.className = 'dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all';
             });
-            btn.className = 'dur-btn active py-2.5 px-2 rounded-xl text-xs font-semibold border border-lime-electric bg-lime-electric/10 text-lime-electric transition-all';
-            state.minSegSec = minSec;
-            state.maxSegSec = maxSec;
+            if (btn) {
+                btn.className = 'dur-btn active py-2.5 px-2 rounded-xl text-xs font-semibold border border-lime-electric bg-lime-electric/10 text-lime-electric transition-all';
+            }
+            state.minSegSec = Math.max(10, Number(minSec) || 30);
+            state.maxSegSec = Math.max(state.minSegSec, Number(maxSec) || 60);
+
+            const minInput = document.getElementById('custom-min-sec-input');
+            const maxInput = document.getElementById('custom-max-sec-input');
+            if (minInput) minInput.value = String(state.minSegSec);
+            if (maxInput) maxInput.value = String(state.maxSegSec);
+
+            recalcEstimate();
+        }
+
+        function setCustomDurationRange() {
+            const minInput = document.getElementById('custom-min-sec-input');
+            const maxInput = document.getElementById('custom-max-sec-input');
+            const parsedMin = Math.max(10, Math.min(180, parseInt(minInput?.value, 10) || 30));
+            const parsedMax = Math.max(parsedMin, Math.min(240, parseInt(maxInput?.value, 10) || 60));
+
+            state.minSegSec = parsedMin;
+            state.maxSegSec = parsedMax;
+            if (minInput) minInput.value = String(parsedMin);
+            if (maxInput) maxInput.value = String(parsedMax);
+
+            document.querySelectorAll('.dur-btn').forEach(b => {
+                b.className = 'dur-btn py-2.5 px-2 rounded-xl text-xs font-semibold border border-borderCol bg-[#0d0d11] text-zinc-300 hover:border-zinc-600 transition-all';
+            });
             recalcEstimate();
         }
 
@@ -1034,29 +1264,30 @@
         }
 
         async function generateAiCaptionsFromPrompt() {
-            const count = Math.min(6, Math.max(3, state.clips?.length || 4));
-            const contextText = state.videoPrompt || state.selectedVideoTitle || 'Videoclip scurt pentru TikTok și Reels';
+            const totalDurationSec = state.isRealVideo && state.videoDurationSec > 0
+                ? state.videoDurationSec
+                : Math.max(60, state.selectedVideoMinutes * 60);
+            recalcEstimate();
+            const count = Math.min(20, Math.max(3, state.estimatedClips || 4));
+            const contextText = state.videoPrompt || state.selectedVideoTitle || 'Videoclip scurt captivant pentru TikTok și Reels';
 
-            showToast('Se analizează clipul și se caută cele mai bune faze cu AI...', 'info');
+            showToast(`Se analizează clipul (${formatTime(totalDurationSec)}) și se caută până la ${count} faze captivante de TikTok...`, 'info');
 
             let sampledFrames = [];
             try {
                 if (state.isRealVideo && state.videoUrl) {
-                    sampledFrames = await extractVideoFramesForAnalysis(state.videoUrl, state.videoDurationSec || 120, 8);
+                    const sampleCount = totalDurationSec >= 1800 ? 18 : 12;
+                    sampledFrames = await extractVideoFramesForAnalysis(state.videoUrl, totalDurationSec, sampleCount);
                 }
             } catch (_frameErr) {
                 sampledFrames = [];
             }
 
-            const totalDurationSec = state.isRealVideo && state.videoDurationSec > 0
-                ? state.videoDurationSec
-                : Math.max(60, state.selectedVideoMinutes * 60);
-
-            const systemPrompt = "Ești un editor video AI specializat în clipuri virale (TikTok, Reels, Shorts) în limba română. Pe baza duratei videoclipului, a cadrelor extrase și a contextului primit, alegi cele mai dinamice și interesante intervale de timp (startSec și endSec, în secunde, în interiorul duratei totale) pe care să le decupezi, plus o subtitrare scurtă de impact și o descriere cu hashtag-uri pentru fiecare fază.";
-            const userQuery = `Durata totală a videoclipului: ${totalDurationSec} secunde. Titlu: "${state.selectedVideoTitle}". Context / prompt: "${contextText}". Cadre analizate la secundele: ${sampledFrames.map(f => `${f.sec}s (activitate: ${f.motionScore})`).join(', ') || 'distribuție uniformă'}. Alege exact ${count} faze distincte de decupat (fiecare între 15 și 60 de secunde), ordonate după relevanță/dinamism.`;
+            const systemPrompt = `Ești un editor video AI specializat în faze captivante și virale de TikTok / Reels / Shorts în limba română. Clientul a ales o durată țintă per clip între ${state.minSegSec || 30} și ${state.maxSegSec || 60} secunde. Pe baza duratei videoclipului, a cadrelor analizate și a contextului primit, extrage cele mai interesante și dinamice momente de TikTok (startSec și endSec, în secunde, în interiorul duratei totale), fiecare respectând intervalul de secunde ales (${state.minSegSec || 30}s – ${state.maxSegSec || 60}s), plus o subtitrare/titlu scurt de hook și o descriere cu hashtag-uri pentru fiecare fază.`;
+            const userQuery = `Durata totală a videoclipului: ${totalDurationSec} secunde. Titlu: "${state.selectedVideoTitle}". Interval dorit per clip: ${state.minSegSec || 30}s – ${state.maxSegSec || 60}s. Context / prompt: "${contextText}". Cadre analizate: ${sampledFrames.map(f => `${f.sec}s (dinamism: ${f.motionScore})`).join(', ') || 'distribuție pe întregul clip'}. Extrage ${count} faze captivante distincte, fără suprapuneri majore, ordonate cronologic.`;
 
             const parts = [{ text: userQuery }];
-            for (const frame of sampledFrames.slice(0, 4)) {
+            for (const frame of sampledFrames.slice(0, 6)) {
                 if (frame.base64Jpeg) {
                     parts.push({
                         inlineData: {
@@ -1097,23 +1328,23 @@
                 if (rawJson) {
                     const parsed = JSON.parse(rawJson);
                     if (Array.isArray(parsed) && parsed.length > 0) {
-                        applyAiDetectedMoments(parsed, totalDurationSec);
+                        applyAiDetectedMoments(parsed.slice(0, count), totalDurationSec);
                         renderClips();
                         renderAiCaptionsPreview();
-                        showToast(`AI a găsit și decupat ${state.clips.length} faze cheie din clip!`, 'success');
+                        showToast(`AI a găsit și decupat ${state.clips.length} faze captivante de TikTok (${state.minSegSec}s–${state.maxSegSec}s)!`, 'success');
                         switchTab('clips');
                         return;
                     }
                 }
             } catch (_err) {
-                // Trecem la analiza locală pe baza cadrelor și a promptului
+                // Trecem la analiza locală pe baza cadrelor și a duratei alese
             }
 
             const localMoments = detectLocalHighlightsFromFrames(sampledFrames, totalDurationSec, count);
             applyAiDetectedMoments(localMoments, totalDurationSec);
             renderClips();
             renderAiCaptionsPreview();
-            showToast(`Am decupat ${state.clips.length} faze relevante din clip pe baza analizei și a promptului.`, 'info');
+            showToast(`Am decupat ${state.clips.length} faze captivante (${state.minSegSec}s–${state.maxSegSec}s) din clipul de ${formatTime(totalDurationSec)}.`, 'info');
             switchTab('clips');
         }
 
@@ -1208,7 +1439,11 @@
 
         function detectLocalHighlightsFromFrames(frames, totalDurationSec, count) {
             const safeDur = Math.max(20, Math.floor(totalDurationSec || 120));
-            const clipLen = Math.min(45, Math.max(15, Math.min(state.maxSegSec || 40, Math.floor(safeDur / Math.max(3, count)))));
+            const desiredCount = Math.min(20, Math.max(1, count || 4));
+            const minLen = Math.max(10, Number(state.minSegSec) || 30);
+            const maxLen = Math.max(minLen, Number(state.maxSegSec) || 60);
+            const targetLen = Math.round((minLen + maxLen) / 2);
+            const clipLen = Math.min(safeDur, Math.max(minLen, Math.min(maxLen, targetLen)));
             const lines = buildPromptSmartLines();
             const cleanedPrompt = (state.videoPrompt || '').replace(/\s+/g, ' ').trim();
 
@@ -1217,22 +1452,35 @@
                 : [];
 
             const chosen = [];
-            for (let i = 0; i < count; i++) {
-                const candidateSec = sortedFrames[i]
-                    ? sortedFrames[i].sec
-                    : Math.floor(((i + 0.5) / count) * Math.max(1, safeDur - clipLen));
+            const stride = desiredCount > 1
+                ? Math.max(clipLen, Math.floor((safeDur - clipLen) / (desiredCount - 1)))
+                : 0;
 
-                const startSec = Math.max(0, Math.min(Math.max(0, safeDur - clipLen), candidateSec - Math.floor(clipLen * 0.25)));
-                const endSec = Math.min(safeDur, startSec + clipLen);
+            for (let i = 0; i < desiredCount; i++) {
+                const gridSec = desiredCount > 1
+                    ? Math.min(Math.max(0, safeDur - clipLen), i * stride)
+                    : 0;
+                const frameSec = sortedFrames[i]
+                    ? Math.max(0, Math.min(Math.max(0, safeDur - clipLen), sortedFrames[i].sec - Math.floor(clipLen * 0.2)))
+                    : gridSec;
+
+                const startSec = sortedFrames[i]
+                    ? Math.round((gridSec * 0.45) + (frameSec * 0.55))
+                    : gridSec;
+                const clampedStart = Math.max(0, Math.min(Math.max(0, safeDur - clipLen), startSec));
+                const endSec = Math.min(safeDur, clampedStart + clipLen);
+
                 const line = lines[i % lines.length];
                 const prefix = cleanedPrompt ? `${cleanedPrompt} — ` : '';
-                const motionBoost = sortedFrames[i] ? Math.min(99, Math.max(82, sortedFrames[i].motionScore)) : (96 - i * 2);
+                const motionBoost = sortedFrames[i]
+                    ? Math.min(99, Math.max(84, sortedFrames[i].motionScore))
+                    : Math.max(80, 97 - (i % 12));
 
                 chosen.push({
-                    startSec,
+                    startSec: clampedStart,
                     endSec,
                     caption: line,
-                    description: `${prefix}${line} (${formatTime(startSec)} - ${formatTime(endSec)}) 🔥 #clipora #tiktokromania #reels`,
+                    description: `${prefix}${line} (${formatTime(clampedStart)} - ${formatTime(endSec)}) 🔥 #clipora #tiktokromania #reels`,
                     score: motionBoost
                 });
             }
@@ -1242,6 +1490,8 @@
 
         function applyAiDetectedMoments(moments, totalDurationSec) {
             const safeDur = Math.max(10, Math.floor(totalDurationSec || 120));
+            const minLen = Math.max(10, Number(state.minSegSec) || 30);
+            const maxLen = Math.max(minLen, Number(state.maxSegSec) || 60);
             const bgs = [
                 'from-emerald-950 via-zinc-900 to-black',
                 'from-lime-950 via-zinc-900 to-black',
@@ -1250,21 +1500,25 @@
             ];
 
             state.clips = moments.map((m, idx) => {
-                const rawStart = Math.max(0, Math.min(safeDur - 5, parseInt(m.startSec, 10) || (idx * 25)));
-                const rawEnd = Math.max(rawStart + 8, Math.min(safeDur, parseInt(m.endSec, 10) || (rawStart + 25)));
+                const rawStart = Math.max(0, Math.min(Math.max(0, safeDur - minLen), parseInt(m.startSec, 10) || (idx * minLen)));
+                const rawEndInput = parseInt(m.endSec, 10);
+                const desiredDuration = Number.isFinite(rawEndInput) && rawEndInput > rawStart
+                    ? Math.max(minLen, Math.min(maxLen, rawEndInput - rawStart))
+                    : Math.max(minLen, Math.min(maxLen, Math.round((minLen + maxLen) / 2)));
+                const rawEnd = Math.min(safeDur, rawStart + desiredDuration);
                 const cleanCap = String(m.caption || '').trim();
                 const formattedHook = cleanCap
                     ? (cleanCap.startsWith('„') ? cleanCap : `„${cleanCap.replace(/^[„"”]+|[„"”]+$/g, '')}”`)
-                    : `„Faza cheie #${idx + 1}”`;
+                    : `„Fază captivantă TikTok #${idx + 1}”`;
                 const cleanDesc = String(m.description || '').trim() || `${formattedHook} (${formatTime(rawStart)} - ${formatTime(rawEnd)}) 🔥 #clipora #tiktokromania #reels`;
-                const scoreVal = Math.min(99, Math.max(75, parseInt(m.score, 10) || (97 - idx * 2)));
+                const scoreVal = Math.min(99, Math.max(78, parseInt(m.score, 10) || Math.max(80, 97 - (idx % 12))));
 
                 return {
                     id: idx + 1,
-                    title: `Fază Cheie #${idx + 1} (${formatTime(rawStart)} - ${formatTime(rawEnd)})`,
+                    title: `Fază TikTok #${idx + 1} (${formatTime(rawStart)} - ${formatTime(rawEnd)})`,
                     startTime: rawStart,
                     endTime: rawEnd,
-                    duration: formatTime(rawEnd - rawStart),
+                    duration: formatTime(Math.max(1, rawEnd - rawStart)),
                     score: scoreVal,
                     bg: bgs[idx % bgs.length],
                     hook: formattedHook,
@@ -1381,10 +1635,14 @@
             const totalDur = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
                 : Math.max(30, state.selectedVideoMinutes * 60);
-            const minLen = Math.max(5, Number(state.minSegSec) || 30);
+            recalcEstimate();
+            const minLen = Math.max(10, Number(state.minSegSec) || 30);
             const maxLen = Math.max(minLen, Number(state.maxSegSec) || 60);
-            const segLen = Math.min(totalDur, Math.max(minLen, Math.round((minLen + maxLen) / 2)));
-            const count = Math.min(8, Math.max(1, Math.floor(totalDur / segLen) || 1));
+            const segLen = Math.min(totalDur, Math.max(minLen, Math.min(maxLen, Math.round((minLen + maxLen) / 2))));
+            const count = Math.min(20, Math.max(1, state.estimatedClips || Math.floor(totalDur / segLen) || 1));
+            const stride = count > 1
+                ? Math.max(segLen, Math.floor((totalDur - segLen) / (count - 1)))
+                : 0;
             const sampleLines = buildPromptSmartLines();
             const bgs = [
                 'from-emerald-950 via-zinc-900 to-black',
@@ -1395,7 +1653,7 @@
 
             const clips = [];
             for (let i = 0; i < count; i++) {
-                const startTime = Math.min(Math.max(0, totalDur - segLen), i * segLen);
+                const startTime = Math.min(Math.max(0, totalDur - segLen), i * stride);
                 const endTime = Math.min(totalDur, startTime + segLen);
                 const hook = sampleLines[i % sampleLines.length];
                 clips.push({
@@ -1403,8 +1661,8 @@
                     title: `Mini-Clip #${i + 1} (${formatTime(startTime)} - ${formatTime(endTime)})`,
                     startTime,
                     endTime,
-                    duration: formatTime(endTime - startTime),
-                    score: Math.max(80, 97 - i * 2),
+                    duration: formatTime(Math.max(1, endTime - startTime)),
+                    score: Math.max(80, 97 - (i % 12)),
                     bg: bgs[i % bgs.length],
                     hook,
                     desc: `${hook} (${formatTime(startTime)} - ${formatTime(endTime)}) 🔥 #clipora #tiktokromania #reels`
@@ -1607,7 +1865,9 @@
                 syncClipTitleVisibility(clipId, start, videoEl.currentTime);
             }
             if (videoEl.currentTime >= end) {
-                videoEl.pause();
+                if (!videoEl.paused) {
+                    videoEl.pause();
+                }
                 videoEl.currentTime = start;
                 if (typeof clipId === 'number') {
                     syncClipTitleVisibility(clipId, start, start);
@@ -1657,7 +1917,14 @@
                     vid.currentTime = start;
                 }
                 syncClipTitleVisibility(id, start, vid.currentTime);
-                vid.play();
+                const playPromise = vid.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch((err) => {
+                        if (err && err.name !== 'AbortError') {
+                            console.warn('Video play error:', err);
+                        }
+                    });
+                }
             } else {
                 vid.pause();
             }
@@ -1881,7 +2148,14 @@
 
             vid.currentTime = start;
             vid.muted = false;
-            vid.play();
+            const initialPlayPromise = vid.play();
+            if (initialPlayPromise && typeof initialPlayPromise.catch === 'function') {
+                initialPlayPromise.catch((err) => {
+                    if (err && err.name !== 'AbortError') {
+                        console.warn('Export video play error:', err);
+                    }
+                });
+            }
             recorder.start();
 
             const activeClipObj = state.clips.find(c => Number(c.id) === Number(id));
@@ -2115,11 +2389,9 @@
             const totalDur = state.isRealVideo && state.videoDurationSec > 0
                 ? state.videoDurationSec
                 : state.selectedVideoMinutes * 60;
-            const highlightCount = Math.min(8, Math.max(3, Math.round(totalDur / 180)));
-            state.estimatedClips = highlightCount;
-            state.cost = highlightCount * CREDIT_PER_DOWNLOADED_CLIP;
             recalcEstimate();
-            showToast(`Am selectat ${highlightCount} momente cheie (${state.cost} credite la descărcarea tuturor).`, 'info');
+            const highlightCount = state.estimatedClips;
+            showToast(`Am pregătit selecția pentru ${highlightCount} momente captivante de TikTok (${state.minSegSec}s–${state.maxSegSec}s).`, 'info');
         }
 
         async function buyCredits(amount, planName) {
